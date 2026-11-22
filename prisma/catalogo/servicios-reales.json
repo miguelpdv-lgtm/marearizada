@@ -1,0 +1,1142 @@
+[
+ {
+  "name": "Acrílicas (dipping) $100",
+  "categoria": "nails",
+  "price": 100000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "ACRILICAS (DIPPING) $100"
+ },
+ {
+  "name": "Limpieza $17.5",
+  "categoria": "nails",
+  "price": 17500,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "LIMPIEZA $17.5"
+ },
+ {
+  "name": "Acrílicas (dipping) $130",
+  "categoria": "nails",
+  "price": 130000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "ACRILICAS (DIPPING) $130"
+ },
+ {
+  "name": "Mantenimiento poly gel $100",
+  "categoria": "nails",
+  "price": 100000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO POLY GEL $100"
+ },
+ {
+  "name": "Adicional diseño $10",
+  "categoria": "nails",
+  "price": 10000,
+  "durationMin": 15,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "ADICIONAL DISEÑO $10"
+ },
+ {
+  "name": "Mantenimiento poly gel $80",
+  "categoria": "nails",
+  "price": 80000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO POLY GEL $80"
+ },
+ {
+  "name": "Adicional diseño $20",
+  "categoria": "nails",
+  "price": 20000,
+  "durationMin": 30,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "ADICIONAL DISEÑO $20"
+ },
+ {
+  "name": "Mantenimiento poly gel $90",
+  "categoria": "nails",
+  "price": 90000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO POLY GEL $90"
+ },
+ {
+  "name": "Adicional diseño 5 mil",
+  "categoria": "nails",
+  "price": 5000,
+  "durationMin": 15,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "ADICIONAL DISEÑO 5 MIL"
+ },
+ {
+  "name": "Mantenimiento press on $55",
+  "categoria": "nails",
+  "price": 55000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO PRESS ON $55"
+ },
+ {
+  "name": "Cambio de esmalte",
+  "categoria": "nails",
+  "price": 35000,
+  "durationMin": 45,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "CAMBIO DE ESMALTE"
+ },
+ {
+  "name": "Mantenimiento press on $60",
+  "categoria": "nails",
+  "price": 60000,
+  "durationMin": 60,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO PRESS ON $60"
+ },
+ {
+  "name": "Cambio de esmalte semi",
+  "categoria": "nails",
+  "price": 25000,
+  "durationMin": 30,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "CAMBIO DE ESMALTE SEMI"
+ },
+ {
+  "name": "Mantenimiento press on $65",
+  "categoria": "nails",
+  "price": 65000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO PRESS ON $65"
+ },
+ {
+  "name": "Cambio de esmalte tradicional",
+  "categoria": "nails",
+  "price": 15000,
+  "durationMin": 15,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "CAMBIO DE ESMALTE TRADICIONAL"
+ },
+ {
+  "name": "Mantenimiento press on $75",
+  "categoria": "nails",
+  "price": 75000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO PRESS ON $75"
+ },
+ {
+  "name": "Diseño $25",
+  "categoria": "nails",
+  "price": 25000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "DISEÑO $25"
+ },
+ {
+  "name": "Mantenimiento press on $95",
+  "categoria": "nails",
+  "price": 95000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO PRESS ON $95"
+ },
+ {
+  "name": "Diseño $27,5",
+  "categoria": "nails",
+  "price": 27500,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "DISEÑO $27,5"
+ },
+ {
+  "name": "Mantenimiento rubber $55",
+  "categoria": "nails",
+  "price": 55000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: vacía → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO RUBBER $55"
+ },
+ {
+  "name": "Diseño $30",
+  "categoria": "nails",
+  "price": 30000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "DISEÑO $30"
+ },
+ {
+  "name": "Mantenimiento rubber $65",
+  "categoria": "nails",
+  "price": 65000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO RUBBER $65"
+ },
+ {
+  "name": "Diseño $37,5",
+  "categoria": "nails",
+  "price": 37500,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "DISEÑO $37,5"
+ },
+ {
+  "name": "Mantenimiento rubber $75",
+  "categoria": "nails",
+  "price": 75000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO RUBBER $75"
+ },
+ {
+  "name": "Diseño $50",
+  "categoria": "nails",
+  "price": 50000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "DISEÑO $50"
+ },
+ {
+  "name": "Mantenimiento rubber $95",
+  "categoria": "nails",
+  "price": 95000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "MANTENIMIENTO RUBBER $95"
+ },
+ {
+  "name": "Diseño polygel $40",
+  "categoria": "nails",
+  "price": 40000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "DISEÑO POLYGEL $40"
+ },
+ {
+  "name": "Mantenimiento press 70 mil",
+  "categoria": "nails",
+  "price": 70000,
+  "durationMin": 120,
+  "durationConfirmed": true,
+  "nota": "Nombre con error de digitación, corregido",
+  "hoja": "UÑAS",
+  "original": "MANTENIMINTO PRESS 70 MIL"
+ },
+ {
+  "name": "Diseño semi $17.5",
+  "categoria": "nails",
+  "price": 17500,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "DISEÑO SEMI $17.5"
+ },
+ {
+  "name": "Poly gel $100",
+  "categoria": "nails",
+  "price": 100000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "POLY GEL $100"
+ },
+ {
+  "name": "Flor en pies 5.000",
+  "categoria": "nails",
+  "price": 5000,
+  "durationMin": 15,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "FLOR EN PIES 5.000"
+ },
+ {
+  "name": "Poly gel $80",
+  "categoria": "nails",
+  "price": 80000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "POLY GEL $80"
+ },
+ {
+  "name": "Gely spa semipermanente",
+  "categoria": "nails",
+  "price": 50000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 60 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "GELY SPA SEMIPERMANENTE"
+ },
+ {
+  "name": "Poly gel $90",
+  "categoria": "nails",
+  "price": 90000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "POLY GEL $90"
+ },
+ {
+  "name": "Gely spa tradicional",
+  "categoria": "nails",
+  "price": 40000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 60 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "GELY SPA TRADICIONAL"
+ },
+ {
+  "name": "Press $120",
+  "categoria": "nails",
+  "price": 120000,
+  "durationMin": 120,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "PRESS $120"
+ },
+ {
+  "name": "Retiro semi x 10 mil",
+  "categoria": "nails",
+  "price": 10000,
+  "durationMin": 15,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "RETIRO SEMI X 10 MIL"
+ },
+ {
+  "name": "Press 70 mil",
+  "categoria": "nails",
+  "price": 70000,
+  "durationMin": 120,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "PRESS 70 MIL"
+ },
+ {
+  "name": "Retiro 10",
+  "categoria": "nails",
+  "price": 10000,
+  "durationMin": 20,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "RETIRO 10"
+ },
+ {
+  "name": "Press on $55",
+  "categoria": "nails",
+  "price": 55000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "PRESS ON $55"
+ },
+ {
+  "name": "Retiro 7000",
+  "categoria": "nails",
+  "price": 7000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "RETIRO 7000"
+ },
+ {
+  "name": "Press on $60",
+  "categoria": "nails",
+  "price": 60000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 2 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "PRESS ON $60"
+ },
+ {
+  "name": "Retiro de rubber",
+  "categoria": "nails",
+  "price": 20000,
+  "durationMin": 30,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "RETIRO DE RUBBER"
+ },
+ {
+  "name": "Press on $65",
+  "categoria": "nails",
+  "price": 65000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "PRESS ON $65"
+ },
+ {
+  "name": "Retiro poly",
+  "categoria": "nails",
+  "price": 25000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "RETIRO POLY"
+ },
+ {
+  "name": "Press on $75",
+  "categoria": "nails",
+  "price": 75000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "PRESS ON $75"
+ },
+ {
+  "name": "Retiro press",
+  "categoria": "nails",
+  "price": 20000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "RETIRO PRESS"
+ },
+ {
+  "name": "Press on $80",
+  "categoria": "nails",
+  "price": 80000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "PRESS ON $80"
+ },
+ {
+  "name": "Retiro semi",
+  "categoria": "nails",
+  "price": 15000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "RETIRO SEMI"
+ },
+ {
+  "name": "Press on $95",
+  "categoria": "nails",
+  "price": 95000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "PRESS ON $95"
+ },
+ {
+  "name": "Retiro x2 uñas",
+  "categoria": "nails",
+  "price": 10000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "RETIRO X2 UÑAS"
+ },
+ {
+  "name": "Semipermanente manos",
+  "categoria": "nails",
+  "price": 35000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 60 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "SEMIPERMANENTE MANOS"
+ },
+ {
+  "name": "Rubber $55",
+  "categoria": "nails",
+  "price": 55000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "RUBBER $55"
+ },
+ {
+  "name": "Semipermanente manos hombres",
+  "categoria": "nails",
+  "price": 40000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 60 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "SEMIPERMANENTE MANOS HOMBRES"
+ },
+ {
+  "name": "Rubber $60",
+  "categoria": "nails",
+  "price": 60000,
+  "durationMin": 60,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "RUBBER $60"
+ },
+ {
+  "name": "Semipermanente pies",
+  "categoria": "nails",
+  "price": 40000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 60 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "SEMIPERMANENTE PIES"
+ },
+ {
+  "name": "Rubber $65",
+  "categoria": "nails",
+  "price": 65000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "RUBBER $65"
+ },
+ {
+  "name": "Semipermanente pies hombre",
+  "categoria": "nails",
+  "price": 45000,
+  "durationMin": 45,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "SEMIPERMANENTE PIES HOMBRE"
+ },
+ {
+  "name": "Rubber $75",
+  "categoria": "nails",
+  "price": 75000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "RUBBER $75"
+ },
+ {
+  "name": "Servicio una mano press 30 mil",
+  "categoria": "nails",
+  "price": 30000,
+  "durationMin": 40,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "SERVICIO UNA MANO PRESS 30 MIL"
+ },
+ {
+  "name": "Rubber $95",
+  "categoria": "nails",
+  "price": 95000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "RUBBER $95"
+ },
+ {
+  "name": "Uña adicional x3 21",
+  "categoria": "nails",
+  "price": 21000,
+  "durationMin": 30,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "UÑAS",
+  "original": "UÑA ADICIONAL X3 21"
+ },
+ {
+  "name": "Tradicional manos",
+  "categoria": "nails",
+  "price": 20000,
+  "durationMin": 30,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 30 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "TRADICIONAL MANOS"
+ },
+ {
+  "name": "Uña adicional $10",
+  "categoria": "nails",
+  "price": 10000,
+  "durationMin": 15,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 15 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "UÑA ADICIONAL $10"
+ },
+ {
+  "name": "Tradicional manos hombres",
+  "categoria": "nails",
+  "price": 25000,
+  "durationMin": 30,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 30 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "TRADICIONAL MANOS HOMBRES"
+ },
+ {
+  "name": "Uña adicional $7",
+  "categoria": "nails",
+  "price": 7000,
+  "durationMin": 15,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 15 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "UÑA ADICIONAL $7"
+ },
+ {
+  "name": "Tradicional pies",
+  "categoria": "nails",
+  "price": 25000,
+  "durationMin": 45,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 45 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "TRADICIONAL PIES"
+ },
+ {
+  "name": "Uña adicional 2x $14",
+  "categoria": "nails",
+  "price": 14000,
+  "durationMin": 15,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 15 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "UÑA ADICIONAL 2X $14"
+ },
+ {
+  "name": "Tradicional pies hombres",
+  "categoria": "nails",
+  "price": 30000,
+  "durationMin": 45,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 45 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "TRADICIONAL PIES HOMBRES"
+ },
+ {
+  "name": "Uña adicional 2x $20",
+  "categoria": "nails",
+  "price": 20000,
+  "durationMin": 15,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10MIN → propuesta 15 min (por confirmar)",
+  "hoja": "UÑAS",
+  "original": "UÑA ADICIONAL 2X $20"
+ },
+ {
+  "name": "Blower corto + lavado",
+  "categoria": "rizos",
+  "price": 50000,
+  "durationMin": 45,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 45 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "BLOWER CORTO + LAVADO"
+ },
+ {
+  "name": "Chumis",
+  "categoria": "rizos",
+  "price": 150000,
+  "durationMin": 180,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "CABELLO",
+  "original": "CHUMIS"
+ },
+ {
+  "name": "Blower corto sin lavado",
+  "categoria": "rizos",
+  "price": 35000,
+  "durationMin": 45,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 45 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "BLOWER CORTO SIN LAVADO"
+ },
+ {
+  "name": "Color $100",
+  "categoria": "rizos",
+  "price": 100000,
+  "durationMin": 90,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "CABELLO",
+  "original": "COLOR $100"
+ },
+ {
+  "name": "Blower de corte",
+  "categoria": "rizos",
+  "price": 40000,
+  "durationMin": 45,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 45 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "BLOWER DE CORTE"
+ },
+ {
+  "name": "Color $280",
+  "categoria": "rizos",
+  "price": 280000,
+  "durationMin": 90,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "CABELLO",
+  "original": "COLOR $280"
+ },
+ {
+  "name": "Blower largo + lavado",
+  "categoria": "rizos",
+  "price": 90000,
+  "durationMin": 75,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 75 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "BLOWER LARGO + LAVADO"
+ },
+ {
+  "name": "Color $300",
+  "categoria": "rizos",
+  "price": 300000,
+  "durationMin": 180,
+  "durationConfirmed": true,
+  "nota": "Categoría en el Excel: vacía → se carga en Cabello",
+  "hoja": "CABELLO",
+  "original": "COLOR $300"
+ },
+ {
+  "name": "Blower largo sin lavado",
+  "categoria": "rizos",
+  "price": 75000,
+  "durationMin": 75,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 75 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "BLOWER LARGO SIN LAVADO"
+ },
+ {
+  "name": "Color $400",
+  "categoria": "rizos",
+  "price": 400000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 60 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "COLOR $400"
+ },
+ {
+  "name": "Blower medio + lavado",
+  "categoria": "rizos",
+  "price": 70000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 60 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "BLOWER MEDIO + LAVADO"
+ },
+ {
+  "name": "Color $500",
+  "categoria": "rizos",
+  "price": 500000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 6 min → propuesta 60 min (por confirmar); El Excel dice 6 y 9 min: ¿serán horas?",
+  "hoja": "CABELLO",
+  "original": "COLOR $500"
+ },
+ {
+  "name": "Blower medio sin lavado",
+  "categoria": "rizos",
+  "price": 55000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 60 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "BLOWER MEDIO SIN LAVADO"
+ },
+ {
+  "name": "Color $700",
+  "categoria": "rizos",
+  "price": 700000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 9 min → propuesta 60 min (por confirmar); El Excel dice 6 y 9 min: ¿serán horas?",
+  "hoja": "CABELLO",
+  "original": "COLOR $700"
+ },
+ {
+  "name": "Corte de forma",
+  "categoria": "rizos",
+  "price": 130000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "CORTE DE FORMA"
+ },
+ {
+  "name": "Lavado cabello 15mil",
+  "categoria": "rizos",
+  "price": 15000,
+  "durationMin": 30,
+  "durationConfirmed": true,
+  "nota": "Categoría en el Excel: UÑAS → se carga en Cabello",
+  "hoja": "CABELLO",
+  "original": "LAVADO CABELLO 15MIL"
+ },
+ {
+  "name": "Corte de forma + terapia capilar",
+  "categoria": "rizos",
+  "price": 180000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "CORTE DE FORMA + TERAPIA CAPILAR"
+ },
+ {
+  "name": "Marea D.D",
+  "categoria": "rizos",
+  "price": 120000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA D.D"
+ },
+ {
+  "name": "Corte de forma caballeros",
+  "categoria": "rizos",
+  "price": 70000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "CORTE DE FORMA CABALLEROS"
+ },
+ {
+  "name": "Marea D.D + corte de forma",
+  "categoria": "rizos",
+  "price": 190000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA D.D + CORTE DE FORMA"
+ },
+ {
+  "name": "Corte de forma niños",
+  "categoria": "rizos",
+  "price": 60000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "CORTE DE FORMA NIÑOS"
+ },
+ {
+  "name": "Marea D.D + corte de puntas",
+  "categoria": "rizos",
+  "price": 170000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA D.D + CORTE DE PUNTAS"
+ },
+ {
+  "name": "Corte de puntas",
+  "categoria": "rizos",
+  "price": 100000,
+  "durationMin": 60,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 60 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "CORTE DE PUNTAS"
+ },
+ {
+  "name": "Marea premium",
+  "categoria": "rizos",
+  "price": 140000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA PREMIUM"
+ },
+ {
+  "name": "Corte de puntas + terapia capilar",
+  "categoria": "rizos",
+  "price": 160000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "CORTE DE PUNTAS + TERAPIA CAPILAR"
+ },
+ {
+  "name": "Marea premium + corte de forma",
+  "categoria": "rizos",
+  "price": 210000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA PREMIUM + CORTE DE FORMA"
+ },
+ {
+  "name": "Trenzas $10",
+  "categoria": "rizos",
+  "price": 10000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Categoría en el Excel: UÑAS → se carga en Cabello; Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "TRENZAS $10"
+ },
+ {
+  "name": "Marea premium + corte de puntas",
+  "categoria": "rizos",
+  "price": 190000,
+  "durationMin": 90,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 90 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA PREMIUM + CORTE DE PUNTAS"
+ },
+ {
+  "name": "Trenzas $15",
+  "categoria": "rizos",
+  "price": 15000,
+  "durationMin": 30,
+  "durationConfirmed": false,
+  "nota": "Categoría en el Excel: UÑAS → se carga en Cabello; Duración en el Excel: 10 min → propuesta 30 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "TRENZAS $15"
+ },
+ {
+  "name": "Marea Spress",
+  "categoria": "rizos",
+  "price": 90000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA SPRESS"
+ },
+ {
+  "name": "Trenzas $5",
+  "categoria": "rizos",
+  "price": 5000,
+  "durationMin": 15,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 15 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "TRENZAS $5"
+ },
+ {
+  "name": "Marea Spress + corte de forma",
+  "categoria": "rizos",
+  "price": 160000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA SPRESS + CORTE DE FORMA"
+ },
+ {
+  "name": "Trenzas 30",
+  "categoria": "rizos",
+  "price": 30000,
+  "durationMin": 50,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "CABELLO",
+  "original": "TRENZAS 30"
+ },
+ {
+  "name": "Marea Spress + corte de puntas",
+  "categoria": "rizos",
+  "price": 140000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA SPRESS + CORTE DE PUNTAS"
+ },
+ {
+  "name": "Trenzas 80",
+  "categoria": "rizos",
+  "price": 80000,
+  "durationMin": 30,
+  "durationConfirmed": true,
+  "nota": "",
+  "hoja": "CABELLO",
+  "original": "TRENZAS 80"
+ },
+ {
+  "name": "Marea Spress caballero",
+  "categoria": "rizos",
+  "price": 60000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA SPRESS CABALLERO"
+ },
+ {
+  "name": "Marea Spress niño",
+  "categoria": "rizos",
+  "price": 60000,
+  "durationMin": 120,
+  "durationConfirmed": false,
+  "nota": "Duración en el Excel: 10 min → propuesta 120 min (por confirmar)",
+  "hoja": "CABELLO",
+  "original": "MAREA SPRESS NIÑO"
+ },
+ {
+  "name": "Depilación axilas",
+  "categoria": "depilacion",
+  "price": 20000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Categoría en el Excel: UÑAS → se carga en Depilación; Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "DEPILACIONES",
+  "original": "DEPILACION AXILAS"
+ },
+ {
+  "name": "Depilación bikini completo",
+  "categoria": "depilacion",
+  "price": 80000,
+  "durationMin": 45,
+  "durationConfirmed": false,
+  "nota": "Categoría en el Excel: CABELLO → se carga en Depilación; Duración en el Excel: 10 min → propuesta 45 min (por confirmar)",
+  "hoja": "DEPILACIONES",
+  "original": "DEPILACION BIKINI COMPLETO"
+ },
+ {
+  "name": "Depilación bikini parcial",
+  "categoria": "depilacion",
+  "price": 40000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Categoría en el Excel: CABELLO → se carga en Depilación; Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "DEPILACIONES",
+  "original": "DEPILACION BIKINI PARCIAL"
+ },
+ {
+  "name": "Depilación bozo",
+  "categoria": "depilacion",
+  "price": 10000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Categoría en el Excel: UÑAS → se carga en Depilación; Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "DEPILACIONES",
+  "original": "DEPILACION BOZO"
+ },
+ {
+  "name": "Depilación media pierna",
+  "categoria": "depilacion",
+  "price": 30000,
+  "durationMin": 20,
+  "durationConfirmed": false,
+  "nota": "Categoría en el Excel: UÑAS → se carga en Depilación; Duración en el Excel: 10 min → propuesta 20 min (por confirmar)",
+  "hoja": "DEPILACIONES",
+  "original": "DEPILACION MEDIA PIERNA"
+ },
+ {
+  "name": "Depilación pierna completa",
+  "categoria": "depilacion",
+  "price": 60000,
+  "durationMin": 45,
+  "durationConfirmed": false,
+  "nota": "Categoría en el Excel: UÑAS → se carga en Depilación; Duración en el Excel: 10 min → propuesta 45 min (por confirmar)",
+  "hoja": "DEPILACIONES",
+  "original": "DEPILACION PIERNA COMPLETA"
+ },
+ {
+  "name": "Sacada de cejas",
+  "categoria": "cejas",
+  "price": 15000,
+  "durationMin": 30,
+  "durationConfirmed": true,
+  "nota": "Categoría en el Excel: UÑAS → se carga en Cejas",
+  "hoja": "DEPILACIONES",
+  "original": "SACADA DE CEJAS"
+ }
+]
