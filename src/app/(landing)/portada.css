@@ -78,6 +78,7 @@
 }
 .home-waves[data-visible] .home-wave { animation-play-state: running; }
 .home-wave:nth-child(1) { --crest: 6.4%; --foam-height: 30.8%; --drift: 3%; --footer-water: var(--water-1); }
+.home-waves--portada .home-wave:first-child { --crest: 9.5%; }
 .home-wave:nth-child(2) { --crest: 18.7%; --foam-height: 28.9%; --drift: -3%; --footer-water: var(--water-2); }
 .home-wave:nth-child(3) { --crest: 37.3%; --foam-height: 22.5%; --drift: 2%; --footer-water: var(--water-3); }
 .home-wave::before, .home-wave::after { content: ""; position: absolute; inset-inline: 0; }
@@ -201,6 +202,8 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-hero::before { background: linear-gradient(90deg,#0f3236 0%,rgb(15 50 54 / .95) 25%,rgb(15 50 54 / .78) 43%,rgb(15 50 54 / .49) 54%,rgb(15 50 54 / .04) 72%,transparent 87%); }
   .home-hero p { max-width: 315px; margin-block: 19px 19px; min-height: 84px; }
   .home-hero-content { padding-bottom: 160px; }
+  .home-waves--portada { height: 178px; }
+  .home-waves--portada .home-wave:first-child { --crest: 10%; }
   .home-services-hint { display: block; margin-top: 8px !important; }
   .marea-home .home-service-grid, .marea-home .home-family-grid {
     position: relative; display: flex; align-items: stretch; overflow-x: auto; margin-right: calc(-1 * var(--home-gutter)); margin-top: 16px; padding: 0 var(--home-gutter) 0 0;
@@ -250,7 +253,7 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-footer-body nav { display: grid; justify-items: center; gap: 12px; }
 }
 @media (max-width: 620px) {
-  .marea-home { --home-gutter: 20px; --home-title-size: 32px; --home-title-line: 36px; --home-hero-height: 540px; --home-hero-top: 184px; --home-hero-title: 48px; --home-hero-line: 50px; }
+  .marea-home { --home-gutter: 20px; --home-title-size: 32px; --home-title-line: 36px; --home-hero-height: 540px; --home-hero-top: 176px; --home-hero-title: 48px; --home-hero-line: 50px; }
   .home-nav { width: calc(100% - 24px); height: 63px; }
   .home-brand .home-mark { --mark-size: 40px; }
   .home-brand br { display: initial; }
