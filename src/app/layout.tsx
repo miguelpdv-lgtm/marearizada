@@ -63,7 +63,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es-CO" className={`${shantell.variable} ${figtree.variable} ${martian.variable}`}>
+    <html lang="es-CO" suppressHydrationWarning className={`${shantell.variable} ${figtree.variable} ${martian.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );

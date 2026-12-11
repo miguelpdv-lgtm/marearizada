@@ -60,23 +60,56 @@
 .home-hero-content { padding-top: var(--home-hero-top); padding-bottom: 170px; position: relative; z-index: 1; }
 .marea-home .home-hero h1 { font-size: var(--home-hero-title); line-height: var(--home-hero-line); font-weight: 800; color: white; }
 .home-hero p { margin: 22px 0 28px; max-width: 395px; font-size: 20px; line-height: 28px; color: var(--mr-espuma-50); }
-.home-waves { position: relative; overflow: hidden; pointer-events: none; }
-.home-waves--portada { position: absolute; inset: auto 0 0; height: 160px; }
+.home-waves {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+}
+.home-waves--portada { position: absolute; inset: auto 0 0; height: 205px; }
+.home-waves--pie { height: 218px; }
+.home-wave {
+  --agua: var(--agua-escritorio);
+  --espuma: var(--espuma-escritorio);
+  position: absolute;
+  inset: 0 -10% auto;
+  height: 114%;
+  animation: home-wave-shift 4.7s ease-in-out infinite paused;
+}
+.home-waves[data-visible] .home-wave { animation-play-state: running; }
+.home-wave:nth-child(1) { --crest: 6.4%; --foam-height: 30.8%; --drift: 3%; --footer-water: var(--water-1); }
+.home-wave:nth-child(2) { --crest: 18.7%; --foam-height: 28.9%; --drift: -3%; --footer-water: var(--water-2); }
+.home-wave:nth-child(3) { --crest: 37.3%; --foam-height: 22.5%; --drift: 2%; --footer-water: var(--water-3); }
+.home-wave::before, .home-wave::after { content: ""; position: absolute; inset-inline: 0; }
+.home-wave::before {
+  inset-block: var(--crest) 0;
+  background: var(--agua) center / 100% 100% no-repeat;
+}
+.home-wave::after {
+  top: calc(var(--crest) - 1px);
+  height: var(--foam-height);
+  background: var(--espuma) center / 100% 100% no-repeat;
+}
+.home-waves--pie .home-wave::before {
+  background: var(--footer-water);
+  mask: var(--agua) center / 100% 100% no-repeat;
+}
 .home-waves--portada::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent 56%,
-    color-mix(in srgb, var(--mr-sal) 14%, transparent) 71%,
-    color-mix(in srgb, var(--mr-sal) 45%, transparent) 84%,
-    color-mix(in srgb, var(--mr-sal) 80%, transparent) 94%,
-    var(--mr-sal) 100%
-  );
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(transparent, var(--mr-sal));
 }
-.home-waves--pie { height: 150px; }
-.home-waves canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+@keyframes home-wave-shift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(var(--drift)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-wave { animation: none; }
+  html.mr-intro-pending::before { display: none; }
+}
+html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 
 .home-services { padding-block: 64px; }
 .home-services-hint { display: none; color: var(--fg-muted); }
@@ -105,8 +138,8 @@
 .home-step-label { display: block; margin-bottom: 8px; color: var(--mr-arcilla); font: 600 13px/17px var(--font-mono); letter-spacing: 1.17px; text-transform: uppercase; }
 .home-steps li p { margin-top: 8px; color: var(--fg-muted); font-size: 14.4px; line-height: 23px; }
 .home-step-icon { display: block; width: 72px; flex: none; background: var(--surface); }
-.home-step-icon:not(.home-step-icon--visible)::before,
-.home-step-icon:not(.home-step-icon--visible)::after { animation-play-state: paused; }
+.home-step-icon:not([data-visible])::before,
+.home-step-icon:not([data-visible])::after { animation-play-state: paused; }
 .home-comparator { display: none; }
 .home-patterns { background: var(--home-band); color: var(--mr-espuma); }
 .marea-home .home-patterns ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); min-height: 75px; align-items: center; gap: 27px; }
@@ -235,8 +268,13 @@
   .home-hero p { max-width: none; margin-block: 8px 24px; min-height: 0; font-size: 16px; line-height: 24px; }
   .home-hero-content { padding-bottom: 128px; }
   .home-hero .home-button { width: 100%; }
-  .home-waves--portada { height: 110px; }
-  .home-waves--pie { height: 120px; }
+  .home-waves--portada { height: 134px; }
+  .home-waves--pie { height: 180px; }
+  .home-wave { --agua: var(--agua-movil); --espuma: var(--espuma-movil); inset-inline: -14.36%; height: 125%; }
+  .home-wave:nth-child(1) { --crest: 3.5%; --foam-height: 21.9%; }
+  .home-waves--portada .home-wave:first-child { --crest: 8%; }
+  .home-wave:nth-child(2) { --crest: 11.2%; --foam-height: 21.2%; }
+  .home-wave:nth-child(3) { --crest: 25.9%; --foam-height: 13.9%; }
   .home-services { padding-block: 32px 48px; }
   .home-services h2 { max-width: 300px; }
   .home-service-grid li { flex-basis: min(268px, 78vw); }

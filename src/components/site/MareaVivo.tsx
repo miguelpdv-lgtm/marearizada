@@ -14,15 +14,18 @@ export function MareaVivo() {
   const ruta = usePathname();
   useEffect(() => {
     let vivo = true;
+    let terminarIntro: (() => void) | undefined;
     (async () => {
       await import("@/lib/marea/tide.js");
       // La intro solo corre si el script del layout la dejó pendiente.
-      await import("@/lib/marea/intro.js");
+      const { iniciarIntro } = await import("@/lib/marea/intro.js");
+      if (vivo) terminarIntro = iniciarIntro();
       const { iniciarMarea } = await import("@/lib/marea/landing.js");
       if (vivo) iniciarMarea();
     })();
     return () => {
       vivo = false;
+      terminarIntro?.();
     };
   }, [ruta]);
   return null;

@@ -2,6 +2,8 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 
+import { prepararIntro } from "@/lib/marea/prepararIntro";
+
 import { Comparador, MenuMovil, MovimientoMarea, PuntosCarrusel } from "./interacciones";
 import "./portada.css";
 
@@ -36,6 +38,27 @@ const preguntas = [
   ["¿Cómo reservo mi cita?", "Escríbenos por mensaje directo en Instagram. Te contamos la disponibilidad y qué servicio encaja mejor contigo."],
 ] as const;
 const enlaces = [["Servicios", "#servicios"], ["El método", "#metodo"], ["Nails", "#nails"], ["Shop", "#shop"]] as const;
+const capas = [
+  ["b064e9f24d3d52ca.svg", "2109b8f065df09e8.svg", "24d8ef8e9a9ff5d8.svg", "3fef00c13424fca3.svg"],
+  ["072dcf49a2bd929a.svg", "83cb1f0a2c0c851d.svg", "cfd4a488e6d529bd.svg", "aef6405c5357c569.svg"],
+  ["d66aeab25efc5edb.svg", "17926fc6ec3b1ba7.svg", "607d332162630043.svg", "7eef9cdc7755ea31.svg"],
+] as const;
+
+function Olas({ lugar }: { lugar: "portada" | "pie" }) {
+  return (
+    <div className={"home-waves home-waves--" + lugar} aria-hidden="true">
+      {capas.map(([agua, espuma, aguaMovil, espumaMovil]) => (
+        <div className="home-wave" key={agua} style={{
+          "--agua-escritorio": "url(" + assets + agua + ")",
+          "--espuma-escritorio": "url(" + assets + espuma + ")",
+          "--agua-movil": "url(" + assets + aguaMovil + ")",
+          "--espuma-movil": "url(" + assets + espumaMovil + ")",
+        } as CSSProperties} />
+      ))}
+    </div>
+  );
+}
+
 function Isotipo({ archivo = "1e1e4b4c5c71ff91.svg" }: { archivo?: string }) {
   return <span className={"home-mark" + (archivo === "1e1e4b4c5c71ff91.svg" ? "" : " home-mark--familia")} aria-hidden="true">
     <span><img src={assets + archivo} alt="" /></span>
@@ -45,6 +68,7 @@ function Isotipo({ archivo = "1e1e4b4c5c71ff91.svg" }: { archivo?: string }) {
 export default function Portada() {
   return (
     <div className="marea-home" id="inicio">
+      <script dangerouslySetInnerHTML={{ __html: prepararIntro }} />
       <MovimientoMarea />
       <a className="home-skip" href="#contenido">Saltar al contenido</a>
       <header className="home-header">
@@ -70,7 +94,7 @@ export default function Portada() {
             <p>Salón de ondas, rizos y crespos. Diagnóstico y cuidado del 2A al 4C.</p>
             <a className="home-button home-button--foam" href={mensaje} {...externa}>Reservar cita</a>
           </div>
-          <div className="home-waves home-waves--portada" aria-hidden="true"><canvas id="hero-tide" /></div>
+          <Olas lugar="portada" />
         </section>
 
         <section className="home-services" id="servicios" aria-labelledby="servicios-titulo">
@@ -177,7 +201,7 @@ export default function Portada() {
       </main>
 
       <footer className="home-footer">
-        <div className="home-waves home-waves--pie" aria-hidden="true"><canvas id="footer-tide" /></div>
+        <Olas lugar="pie" />
         <div className="home-footer-body">
           <div><p>© {new Date().getFullYear()} Marea Rizada · Expertos en salud capilar</p>
             <nav aria-label="Enlaces del pie de página">

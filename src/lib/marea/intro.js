@@ -3,11 +3,13 @@
    espuma, gaviotas), aparece el nombre y el logo vuela hasta la navbar.
    Una vez por sesión. Clic, tecla o rueda la aceleran.
    ========================================================================== */
-(function () {
+export function iniciarIntro(selector = '.lp-brand svg') {
   const root = document.documentElement;
   if (!root.classList.contains('mr-intro-pending')) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (motion.matches) { root.classList.remove('mr-intro-pending'); return; }
 
-  const target = document.querySelector('.lp-brand svg');
+  const target = document.querySelector(selector);
   if (!target || !Element.prototype.animate) { root.classList.remove('mr-intro-pending'); return; }
 
   const EASE = 'cubic-bezier(.45,.05,.25,1)';
@@ -42,7 +44,7 @@
       </svg>
       <div class="mr-intro__word" aria-hidden="true"><span>MaReA</span><span>RiZADA</span></div>
     </div>
-    <span class="mr-intro__skip">Toca para entrar</span>`;
+    <button class="mr-intro__skip" type="button" aria-label="Saltar la animación de entrada">Toca para entrar</button>`;
   document.body.appendChild(el);
   root.classList.add('mr-intro-running');
   root.classList.remove('mr-intro-pending');
@@ -76,6 +78,19 @@
   });
 
   let leaving = false;
+  let finished = false;
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    listeners.abort();
+    root.classList.remove('mr-intro-running');
+    el.getAnimations({ subtree: true }).forEach((anim) => anim.cancel());
+    el.remove();
+    try { sessionStorage.setItem('mr-intro-seen', '1'); } catch {}
+  }
   function leave(fast) {
     if (leaving) return;
     leaving = true;
@@ -91,17 +106,14 @@
       { transform: 'translate(0, 0) scale(1)' },
       { transform: `translate(${dx}px, ${dy}px) scale(${s})` },
     ], { duration: d, fill: 'forwards', easing: 'cubic-bezier(.6,-.15,.25,1.1)' });
-    fly.finished.then(() => {
-      root.classList.remove('mr-intro-running');
-      el.remove();
-      try { sessionStorage.setItem('mr-intro-seen', '1'); } catch (e) {}
-    });
+    fly.finished.then(finish, finish);
   }
   const timer = setTimeout(() => leave(false), 1050);
   const skip = () => { clearTimeout(timer); leave(true); };
-  el.addEventListener('click', skip);
-  window.addEventListener('keydown', skip, { once: true });
-  window.addEventListener('wheel', skip, { once: true, passive: true });
-  window.addEventListener('touchmove', skip, { once: true, passive: true });
-})();
-export {};
+  el.addEventListener('click', skip, { signal });
+  window.addEventListener('keydown', skip, { signal, once: true });
+  window.addEventListener('wheel', skip, { signal, once: true, passive: true });
+  window.addEventListener('touchmove', skip, { signal, once: true, passive: true });
+  motion.addEventListener('change', finish, { signal });
+  return finish;
+}

@@ -5,12 +5,12 @@ import { Header, SpriteMarca } from "@/components/site/Header";
 import { MareaVivo } from "@/components/site/MareaVivo";
 
 import { bookingTarget, getSettings } from "@/lib/site";
+import { prepararIntro } from "@/lib/marea/prepararIntro";
 
 import "./marea.css";
 
 /* Intro del logo: solo en la portada, una vez por sesión y nunca con
    "reducir movimiento". Corre antes de pintar la cabecera. */
-const INTRO = `(function(){try{if(location.pathname!=="/"||matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("mr-intro-seen"))return;}catch(e){return;}document.documentElement.classList.add("mr-intro-pending");})();`;
 
 /** Acepta la etiqueta <meta> completa que da el buscador o solo su código. */
 function codigoVerificacion(valor: string) {
@@ -50,7 +50,7 @@ export default async function SiteLayout({
 
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: INTRO }} />
+      <script dangerouslySetInnerHTML={{ __html: prepararIntro }} />
       <SpriteMarca />
       <a
         href="#contenido"
