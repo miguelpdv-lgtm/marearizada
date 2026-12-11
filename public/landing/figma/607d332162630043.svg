@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="502" height="102.277" viewBox="0 0 502 102.277" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Superficie agua cercana" d="M0 8.27726C75 7.27726 111 12.2773 156 15.2773C211 20.2773 265 13.2773 302 7.27726C357 -2.72274 402 -0.72274 451 3.27726C471 4.27726 490 6.27726 502 6.27726V102.277H0V8.27726Z" fill="url(#paint0_linear_0_383)"/>
+<defs>
+<linearGradient id="paint0_linear_0_383" x1="56" y1="12.2773" x2="56" y2="76.2773" gradientUnits="userSpaceOnUse">
+<stop stop-color="#BDEEEF"/>
+<stop offset="0.35" stop-color="#C6EFF0"/>
+<stop offset="1" stop-color="#F2F8F7"/>
+</linearGradient>
+</defs>
+</svg>

@@ -1,0 +1,24 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Control del comparador" clip-path="url(#clip0_0_373)">
+<g id="C&#195;&#173;rculo blanco" filter="url(#filter0_d_0_373)">
+<circle cx="22" cy="22" r="16" fill="white"/>
+</g>
+<g id="Flechas del comparador">
+<path id="Vector" d="M20 18L16 22L20 26M24 18L28 22L24 26" stroke-width="1.46667" stroke-linecap="round" stroke-linejoin="round" stroke="#1C6F75"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_373" x="-2" y="0" width="48" height="48" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="4"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.06 0 0 0 0 0.2 0 0 0 0 0.21 0 0 0 0.2 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_373"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_373" result="shape"/>
+</filter>
+<clipPath id="clip0_0_373">
+<rect width="44" height="44" fill="white"/>
+</clipPath>
+</defs>
+</svg>
