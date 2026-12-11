@@ -62,6 +62,19 @@
 .home-hero p { margin: 22px 0 28px; max-width: 395px; font-size: 20px; line-height: 28px; color: var(--mr-espuma-50); }
 .home-waves { position: relative; overflow: hidden; pointer-events: none; }
 .home-waves--portada { position: absolute; inset: auto 0 0; height: 160px; }
+.home-waves--portada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 56%,
+    color-mix(in srgb, var(--mr-sal) 14%, transparent) 71%,
+    color-mix(in srgb, var(--mr-sal) 45%, transparent) 84%,
+    color-mix(in srgb, var(--mr-sal) 80%, transparent) 94%,
+    var(--mr-sal) 100%
+  );
+}
 .home-waves--pie { height: 150px; }
 .home-waves canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
