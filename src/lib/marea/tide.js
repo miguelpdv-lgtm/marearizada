@@ -41,29 +41,44 @@
 
       this.resize = this.resize.bind(this);
       this.loop = this.loop.bind(this);
-      new ResizeObserver(this.resize).observe(canvas);
+      this.resizeObserver = new ResizeObserver(this.resize);
+      this.resizeObserver.observe(canvas);
       this.resize();
       this.readColors();
 
+      this.events = new AbortController();
+      const { signal } = this.events;
       if (this.opts.interactive) {
         const host = canvas.parentElement;
         host.addEventListener('pointermove', (e) => {
           const r = canvas.getBoundingClientRect();
           this.pointer.x = e.clientX - r.left;
           this.pointer.target = 1;
-        });
-        host.addEventListener('pointerleave', () => { this.pointer.target = 0; });
+        }, { signal });
+        host.addEventListener('pointerleave', () => { this.pointer.target = 0; }, { signal });
       }
-      new IntersectionObserver(([entry]) => {
+      this.intersectionObserver = new IntersectionObserver(([entry]) => {
         this.visible = entry.isIntersecting;
         if (this.visible) this.start();
-      }).observe(canvas);
+      });
+      this.intersectionObserver.observe(canvas);
 
       // Recalcular colores al cambiar el tema
-      new MutationObserver(() => this.readColors()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.readColors());
-      reduceMotion.addEventListener('change', () => this.start());
+      this.themeObserver = new MutationObserver(() => this.readColors());
+      this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.readColors(), { signal });
+      reduceMotion.addEventListener('change', () => this.start(), { signal });
       this.start();
+    }
+
+    destroy() {
+      this.running = false;
+      cancelAnimationFrame(this.frame);
+      this.events.abort();
+      this.resizeObserver.disconnect();
+      this.intersectionObserver.disconnect();
+      this.themeObserver.disconnect();
+      delete this.canvas.dataset.vivo;
     }
 
     readColors() {
@@ -83,11 +98,16 @@
     }
 
     start() {
-      if (reduceMotion.matches) { this.running = false; this.draw(); return; }
+      if (reduceMotion.matches) {
+        this.running = false;
+        cancelAnimationFrame(this.frame);
+        this.draw();
+        return;
+      }
       if (this.running || !this.visible) return;
       this.running = true;
       this.last = performance.now();
-      requestAnimationFrame(this.loop);
+      this.frame = requestAnimationFrame(this.loop);
     }
 
     loop(now) {
@@ -97,7 +117,7 @@
       this.t += dt;
       this.pointer.strength += (this.pointer.target - this.pointer.strength) * 0.04;
       this.draw();
-      requestAnimationFrame(this.loop);
+      this.frame = requestAnimationFrame(this.loop);
     }
 
     surface(layer, x) {

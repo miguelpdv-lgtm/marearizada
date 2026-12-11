@@ -2,7 +2,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 
-import { Comparador, MenuMovil, PuntosCarrusel } from "./interacciones";
+import { Comparador, MenuMovil, MovimientoMarea, PuntosCarrusel } from "./interacciones";
 import "./portada.css";
 
 import { generateMetadata as getSiteMetadata } from "../(site)/layout";
@@ -36,41 +36,16 @@ const preguntas = [
   ["¿Cómo reservo mi cita?", "Escríbenos por mensaje directo en Instagram. Te contamos la disponibilidad y qué servicio encaja mejor contigo."],
 ] as const;
 const enlaces = [["Servicios", "#servicios"], ["El método", "#metodo"], ["Nails", "#nails"], ["Shop", "#shop"]] as const;
-const graficos = {
-  portada: [
-    ["b064e9f24d3d52ca.svg", "2109b8f065df09e8.svg", "24d8ef8e9a9ff5d8.svg", "3fef00c13424fca3.svg"],
-    ["072dcf49a2bd929a.svg", "83cb1f0a2c0c851d.svg", "cfd4a488e6d529bd.svg", "aef6405c5357c569.svg"],
-    ["d66aeab25efc5edb.svg", "17926fc6ec3b1ba7.svg", "607d332162630043.svg", "7eef9cdc7755ea31.svg"],
-  ],
-  pie: [
-    ["7e89fd9acac1eeb5.svg", "0aee3641efd0b2ea.svg", "d1c3216e9fda65de.svg", "bc5ce2ca87ffd76c.svg"],
-    ["cc5cc65ca45b1503.svg", "f4649051b6b5837b.svg", "b028485592337bdf.svg", "03ec9471eb254a3c.svg"],
-    ["85e7d207acb81ea8.svg", "262d3b3a29e45f46.svg", "5864769257ca91e6.svg", "eafc7c3f801d952e.svg"],
-  ],
-} as const;
-
 function Isotipo({ archivo = "1e1e4b4c5c71ff91.svg" }: { archivo?: string }) {
   return <span className={"home-mark" + (archivo === "1e1e4b4c5c71ff91.svg" ? "" : " home-mark--familia")} aria-hidden="true">
     <span><img src={assets + archivo} alt="" /></span>
   </span>;
 }
 
-function Olas({ tipo }: { tipo: keyof typeof graficos }) {
-  return (
-    <div className={"home-waves home-waves--" + tipo} aria-hidden="true">
-      {graficos[tipo].map(([agua, espuma, aguaMovil, espumaMovil]) => (
-        <div className="home-wave" key={agua} style={{
-          "--agua": `url(${assets}${agua})`, "--espuma": `url(${assets}${espuma})`,
-          "--agua-movil": `url(${assets}${aguaMovil})`, "--espuma-movil": `url(${assets}${espumaMovil})`,
-        } as CSSProperties} />
-      ))}
-    </div>
-  );
-}
-
 export default function Portada() {
   return (
     <div className="marea-home" id="inicio">
+      <MovimientoMarea />
       <a className="home-skip" href="#contenido">Saltar al contenido</a>
       <header className="home-header">
         <div className="home-wrap home-nav">
@@ -95,7 +70,7 @@ export default function Portada() {
             <p>Salón de ondas, rizos y crespos. Diagnóstico y cuidado del 2A al 4C.</p>
             <a className="home-button home-button--foam" href={mensaje} {...externa}>Reservar cita</a>
           </div>
-          <Olas tipo="portada" />
+          <div className="home-waves home-waves--portada" aria-hidden="true"><canvas id="hero-tide" /></div>
         </section>
 
         <section className="home-services" id="servicios" aria-labelledby="servicios-titulo">
@@ -136,7 +111,7 @@ export default function Portada() {
               <ol className="home-steps">
                 {pasos.map(([titulo, descripcion], i) => (
                   <li key={titulo}>
-                    <span className="home-step-icon" data-level={i + 1} aria-hidden="true" />
+                    <span className="mr-tide-loader home-step-icon" style={{ "--level": ["22%", "46%", "70%"][i] } as CSSProperties} aria-hidden="true" />
                     <div><span className="home-step-label">Paso {i + 1}</span><h3>{titulo}</h3><p>{descripcion}</p></div>
                   </li>
                 ))}
@@ -202,7 +177,7 @@ export default function Portada() {
       </main>
 
       <footer className="home-footer">
-        <Olas tipo="pie" />
+        <div className="home-waves home-waves--pie" aria-hidden="true"><canvas id="footer-tide" /></div>
         <div className="home-footer-body">
           <div><p>© {new Date().getFullYear()} Marea Rizada · Expertos en salud capilar</p>
             <nav aria-label="Enlaces del pie de página">

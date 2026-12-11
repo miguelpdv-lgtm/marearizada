@@ -2,6 +2,40 @@
 
 import { useEffect, useRef, useState } from "react";
 
+export function MovimientoMarea() {
+  useEffect(() => {
+    const portada = document.querySelector(".marea-home");
+    if (!portada) return;
+
+    let activo = true;
+    let limpiarOlas = () => {};
+    const burbujas = portada.querySelectorAll(".home-step-icon");
+    const observador = new IntersectionObserver((entradas) => {
+      for (const { target, isIntersecting } of entradas) {
+        target.classList.toggle("home-step-icon--visible", isIntersecting);
+      }
+    });
+    for (const burbuja of burbujas) observador.observe(burbuja);
+
+    async function iniciar() {
+      await import("@/lib/marea/tide.js");
+      const { iniciarOlas } = await import("@/lib/marea/landing.js");
+      if (!activo || !portada) return;
+      const olas = iniciarOlas(portada, ["hero", "footer"]);
+      limpiarOlas = () => olas.forEach((ola) => ola.destroy());
+    }
+    void iniciar();
+
+    return () => {
+      activo = false;
+      observador.disconnect();
+      limpiarOlas();
+    };
+  }, []);
+
+  return null;
+}
+
 export function MenuMovil({ enlaces }: { enlaces: readonly (readonly [string, string])[] }) {
   const [abierto, abrir] = useState(false);
   const boton = useRef<HTMLButtonElement>(null);

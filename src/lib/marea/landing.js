@@ -2,35 +2,51 @@
    "Descubre tu patrón" y antes/después). Copia de public/site/landing.js
    convertida en función: cada parte se activa solo si su elemento existe y
    una sola vez por elemento. Necesita window.MareaRizada (tide.js). */
-export function iniciarMarea() {
-
-  const { Tide, curlPath, CURL_TYPES, reduceMotion } = window.MareaRizada;
-  const ola = (el, opts) => el && !el.dataset.vivo && (el.dataset.vivo = '1', new Tide(el, opts));
-  const $ = (s, r = document) => r.querySelector(s);
-
-  /* ---- Olas ---------------------------------------------------------- */
-  // Olas que suben sobre la foto de la fachada y enlazan con la franja
-  ola($('#hero-tide'), {
+const mareas = {
+  hero: {
     layers: [
       { color: '--water-3', base: 0.40, amp: 12, k: 0.010, speed: 0.55, phase: 0.0, curl: 10 },
       { color: '--water-2', base: 0.58, amp: 14, k: 0.008, speed: 0.80, phase: 2.1, curl: 13 },
       { color: '--water-1', base: 0.78, amp: 10, k: 0.012, speed: 1.10, phase: 4.0, curl: 9 },
     ],
-  });
-  ola($('#sea-tide'), {
+  },
+  sea: {
     layers: [
       { color: '--water-1', base: 0.35, amp: 16, k: 0.009, speed: 0.5, phase: 0.0, curl: 12 },
       { color: '--water-2', base: 0.55, amp: 18, k: 0.007, speed: 0.75, phase: 2.0, curl: 16 },
       { color: '--water-3', base: 0.76, amp: 13, k: 0.011, speed: 1.0, phase: 4.0, curl: 11 },
     ],
-  });
-  ola($('#footer-tide'), {
+  },
+  footer: {
     layers: [
       { color: '--water-1', base: 0.45, amp: 12, k: 0.011, speed: 0.6, phase: 1.0, curl: 9 },
       { color: '--water-2', base: 0.62, amp: 14, k: 0.009, speed: 0.8, phase: 3.0, curl: 12 },
       { color: '--water-3', base: 0.80, amp: 10, k: 0.013, speed: 1.0, phase: 5.0, curl: 9 },
     ],
+  },
+};
+
+/**
+ * Activa solo las olas solicitadas y devuelve sus instancias.
+ * @param {ParentNode} contenedor
+ * @param {string[]} tipos
+ */
+export function iniciarOlas(contenedor = document, tipos = Object.keys(mareas)) {
+  return tipos.flatMap((tipo) => {
+    const canvas = contenedor.querySelector('#' + tipo + '-tide');
+    if (!canvas || canvas.dataset.vivo || !canvas.getContext('2d')) return [];
+    canvas.dataset.vivo = '1';
+    return [new window.MareaRizada.Tide(canvas, mareas[tipo])];
   });
+}
+
+export function iniciarMarea() {
+
+  const { curlPath, CURL_TYPES, reduceMotion } = window.MareaRizada;
+  const $ = (s, r = document) => r.querySelector(s);
+
+  /* ---- Olas ---------------------------------------------------------- */
+  iniciarOlas();
 
   /* ---- Franja de patrones ------------------------------------------- */
   const band = $('#band');
