@@ -19,8 +19,8 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 | Ruta | Propósito | Implementación |
 | --- | --- | --- |
 | `/` | Landing principal del salón de rizos: hero, 4 servicios, método (antes/después y tres pasos), patrones, familia Marea, preguntas y cierre. | `src/app/(landing)/page.tsx` |
-| `/nails` | Página de Nails con servicios activos de categorías de agenda `NAILS` y enlace de reserva preseleccionado. | `src/app/(landing)/nails/page.tsx` |
-| `/shop` | Catálogo público desde productos activos del panel, muestras para revisar diseño y carrito que prepara pedido por WhatsApp. | `src/app/(landing)/shop/page.tsx`, `ShopCatalogo.tsx` |
+| `/nails` | Página propia de Nails: banner fotográfico compacto, servicios/precios activos de categorías de agenda `NAILS`, reserva y acceso a Instagram. | `src/app/(landing)/nails/page.tsx` |
+| `/shop` | Tienda con cabecera editorial compacta, catálogo público desde productos activos del panel, muestras para revisar diseño y carrito que prepara pedido por WhatsApp. | `src/app/(landing)/shop/page.tsx`, `ShopCatalogo.tsx` |
 | `/reservar` | Flujo de reservas existente; recibe `?servicio=<id>` para abrir en el servicio correspondiente. | `src/app/(site)/reservar/` |
 | `/admin` | Panel existente, con agenda, servicios, inventario, clientes y ventas. | `src/app/admin/` |
 
@@ -36,10 +36,12 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - Servicios y Familia Marea son carruseles en responsive; se muestran cuatro servicios. El comparador antes/después queda bajo el título del método en móvil; la franja de patrones centra cada familia.
 - En Familia Marea, la acción de la card es interna: Salón → `#servicios`, Nails → `/nails`, Shop → `/shop`. Instagram es un botón separado.
 - Hero principal: «Reservar cita» y «Comprar productos».
+- En móvil, las dos acciones del hero principal permanecen lado a lado; los CTA principales usan iconos SVG pequeños de la guía de iconografía.
 
 ## Estado de Nails y Shop
 
-- `/nails` debe mantener el lenguaje visual de la landing nueva, mostrar servicios y precios activos que vengan de las categorías Nails, y llevar a reservar con un servicio Nails seleccionado. No inventar precios ni servicios reales. Las fotos propias finales y la definición completa de contenido aún pueden llegar después.
+- `/nails` mantiene el lenguaje visual de la landing nueva, con una cabecera fotográfica compacta para dar paso a la carta y reserva. Muestra servicios y precios activos de las categorías Nails; el enlace reserva con un servicio seleccionado. No inventar precios ni servicios reales. Las fotos propias finales y la definición completa de contenido aún pueden llegar después.
+- `/shop` tiene una cabecera editorial compacta y distinta a Nails: adelanta la entrada al catálogo/carrito y conserva una imagen de apoyo. No necesita repetir el hero de portada.
 - `/shop` debe mantener el mismo shell visual. Los productos reales vienen del catálogo administrado desde `/admin/productos`; las muestras visuales se identifican explícitamente como muestras, no tienen precio comercial ni modifican inventario.
 - El carrito puede preparar una solicitud por WhatsApp con productos, cantidades y subtotal de referencia. Las muestras generan un texto explícito de pedido de prueba.
 - El número de WhatsApp no está configurado en la consulta de producción observada. El usuario aún debe decidir si se usa el WhatsApp general del salón, uno específico de Shop o Instagram temporalmente. No adivinar ni inventar números.
@@ -54,6 +56,8 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - Commit `dc11356`: primer carrito con WhatsApp.
 - Commit `ca94073`: productos de prueba agregados al carrito con mensaje de seguridad.
 - Landing, Nails y Shop comparten ya la identidad visual nueva en producción. Commit de rediseño `6941f52`, rama `codex/new-marea`; las rutas públicas respondieron 200 y sin overflow horizontal a 390 y 1440 px.
+- En el cambio actual, los botones de reserva/compra del hero móvil se muestran en una fila. Se incorporan iconos pequeños a CTA de reserva, productos, Instagram y navegación donde apoyan la lectura.
+- Cambio actual pendiente de publicación: cabeceras compactas y distintas para Nails y Shop. El banner de Nails antecede a servicios; Shop coloca catálogo bajo una cabecera editorial. Verificar rutas móvil/escritorio y registrar commit/deployment al cerrar.
 - El carrito de muestras se comprobó en producción. Como no hay productos reales activos en el catálogo observado, el catálogo muestra las muestras de diseño; siguen marcadas como prueba y el mensaje WA también las identifica como tales.
 - El build de Preview falló por falta de `DATABASE_URL` en el entorno Preview; el build de Production sí tiene las variables Supabase y completó correctamente. Usar Production cuando se requiera consultar datos reales.
 - No reemplazar ni borrar silenciosamente las muestras hasta que existan productos/fotos reales o el usuario lo pida.

@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 
 import { prepararIntro } from "@/lib/marea/prepararIntro";
+import { IconCarrito, IconFlecha, IconInstagram, IconReservas } from "@/components/ui/icons";
 
 import { Comparador, MenuMovil, MovimientoMarea, PuntosCarrusel } from "./interacciones";
 import "./portada.css";
@@ -80,7 +81,7 @@ export default function Portada() {
             {enlaces.map(([nombre, url]) => <a key={url} href={url}>{nombre}</a>)}
           </nav>
           <div className="home-nav-actions">
-            <a className="home-button home-button--outline" href={mensaje} {...externa}>Reservar cita</a>
+            <a className="home-button home-button--outline" href={mensaje} {...externa}><IconReservas className="home-button-icon" />Reservar cita</a>
             <MenuMovil enlaces={enlaces} />
           </div>
         </div>
@@ -93,8 +94,8 @@ export default function Portada() {
             <h1 id="titulo">Tu pelo.<br />Tus rizos.</h1>
             <p>Salón de ondas, rizos y crespos. Diagnóstico y cuidado del 2A al 4C.</p>
             <div className="home-hero-actions">
-              <a className="home-button home-button--foam" href={mensaje} {...externa}>Reservar cita</a>
-              <Link className="home-button home-button--shop" href="/shop">Comprar productos</Link>
+              <a className="home-button home-button--foam" href={mensaje} {...externa}><IconReservas className="home-button-icon" />Reservar cita</a>
+              <Link className="home-button home-button--shop" href="/shop"><IconCarrito className="home-button-icon" />Comprar productos</Link>
             </div>
           </div>
           <Olas lugar="portada" />
@@ -104,7 +105,7 @@ export default function Portada() {
           <div className="home-wrap">
             <div className="home-services-heading">
               <h2 id="servicios-titulo">Servicios para tus rizos</h2>
-              <Link className="home-services-all" href="/reservar">Ver todos</Link>
+              <Link className="home-services-all" href="/reservar">Ver todos <IconFlecha className="home-button-icon" /></Link>
             </div>
             <p className="home-services-hint">Desliza para explorar los cuatro servicios.</p>
             <ul className="home-service-grid" id="servicios-carrusel">
@@ -114,7 +115,7 @@ export default function Portada() {
                     <img className="home-card-photo" src={assets + foto + ".png"} alt="" loading="lazy" />
                     <div className="home-card-copy">
                       <div><h3>{nombre}</h3><p>{descripcion}</p></div>
-                      <span className="home-card-action">Agendar <span aria-hidden="true">→</span></span>
+                      <span className="home-card-action">Agendar <IconFlecha className="home-button-icon" /></span>
                     </div>
                   </a>
                 </li>
@@ -146,7 +147,7 @@ export default function Portada() {
                   </li>
                 ))}
               </ol>
-              <a className="home-button home-button--outline" href={mensaje} {...externa}>Reservar cita</a>
+              <a className="home-button home-button--outline" href={mensaje} {...externa}><IconReservas className="home-button-icon" />Reservar cita</a>
             </div>
           </div>
         </section>
@@ -178,10 +179,10 @@ export default function Portada() {
                       <div><h3>{nombre}</h3><p>{descripcion}</p></div>
                       <div className="home-family-actions">
                         <Link className="home-family-primary" href={tipo === "salon" ? "#servicios" : `/${tipo}`}>
-                          {tipo === "salon" ? "Ver servicios" : tipo === "shop" ? "Ver productos" : "Explorar Nails"} <span aria-hidden="true">→</span>
+                          {tipo === "salon" ? "Ver servicios" : tipo === "shop" ? "Ver productos" : "Explorar Nails"} <IconFlecha className="home-button-icon" />
                         </Link>
                         <a className="home-family-instagram" href={`https://instagram.com/${cuenta}`} {...externa}>
-                          Instagram <span aria-hidden="true">↗</span>
+                          Instagram <IconInstagram className="home-button-icon" />
                         </a>
                       </div>
                     </div>
@@ -207,7 +208,7 @@ export default function Portada() {
           <h2 id="reserva-titulo">Tu rizo está<br />esperando su marea</h2>
           <p>Empieza por un diagnóstico. Sin prisas y sin promesas de milagro: con un plan.</p>
           <Link className="home-button home-button--closing" href="/reservar">
-            Agendar mi cita <img src={assets + "76a3039a389944fb.svg"} alt="" width="22" height="12" />
+            Agendar mi cita <IconReservas className="home-button-icon" />
           </Link>
           <a className="home-closing-handle" href="https://instagram.com/marea.rizada" {...externa}>@marea.rizada</a>
         </section>

@@ -48,6 +48,8 @@
 .home-navlinks a:hover, .home-mobile-menu nav a:hover { color: var(--mr-marea); text-decoration: underline; text-underline-offset: 4px; }
 .home-nav-actions { display: flex; gap: 8px; align-items: center; }
 .marea-home .home-button { width: fit-content; display: inline-flex; min-height: 48px; padding-inline: 24px; align-items: center; justify-content: center; border-radius: 3px; font: 700 15px/20px var(--font-body); white-space: nowrap; }
+.marea-home .home-button-icon { width: 16px; height: 16px; flex: none; }
+.marea-home .home-button { gap: 8px; }
 .marea-home .home-button--outline { border: 1px solid var(--mr-marea); color: var(--mr-marea); }
 .marea-home .home-button--outline:hover { background: var(--mr-espuma-50); }
 .marea-home .home-button--foam { background: var(--mr-espuma); color: var(--mr-abismo); }
@@ -279,8 +281,8 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-hero::before { height: 408px; background: linear-gradient(180deg,rgb(15 50 54 / .04) 0%,rgb(15 50 54 / .22) 32%,rgb(15 50 54 / .74) 47%,rgb(15 50 54 / .92) 57%,rgb(15 50 54 / .98) 72%,#0f3236 93%); }
   .home-hero p { max-width: none; margin-block: 8px 24px; min-height: 0; font-size: 16px; line-height: 24px; }
   .home-hero-content { padding-bottom: 128px; }
-  .home-hero .home-button { width: 100%; }
-  .home-hero-actions { flex-direction: column; }
+  .home-hero .home-button { width: auto; flex: 1 1 0; min-width: 0; padding-inline: 10px; font-size: 13px; gap: 6px; }
+  .home-hero-actions { flex-direction: row; flex-wrap: nowrap; gap: 8px; }
   .home-waves--portada { height: 146px; }
   .home-waves--pie { height: 156px; }
   .home-wave { --agua: var(--agua-movil); --espuma: var(--espuma-movil); inset-inline: -14.36%; height: 125%; }
@@ -332,12 +334,20 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .marea-home .home-closing h2 { font-size: 32px; line-height: 40px; }
 }
 
-/* ---- Páginas de Nails y Shop: extensión de la landing ------------------ */
-.home-secondary-hero { --home-hero-top: 110px; --home-hero-title: 76px; --home-hero-line: 82px; min-height: 596px; }
-.home-secondary-hero .home-hero-content { padding-bottom: 174px; }
-.home-secondary-hero::before { background: linear-gradient(90deg,#0f3236 0%,rgb(15 50 54 / .94) 29%,rgb(15 50 54 / .68) 53%,rgb(15 50 54 / .18) 77%,transparent 100%); }
-.home-secondary-hero .home-subhero-kicker { margin: 0 0 14px !important; color: var(--mr-espuma); font: 600 13px/18px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
-.home-secondary-hero .home-hero-content > p:not(.home-subhero-kicker) { max-width: 490px; }
+/* ---- Páginas propias de Nails y Shop, dentro de la identidad Marea ------ */
+.home-nails-banner { padding-block: 48px; background: var(--mr-concha-50); }
+.home-nails-banner-inner { display: grid; grid-template-columns: 1fr .88fr; align-items: center; gap: clamp(32px,6vw,84px); }
+.home-nails-banner-copy h1, .home-shop-banner h1 { color: var(--mr-abismo); font: 700 54px/1.08 var(--font-display); letter-spacing: 0; }
+.home-nails-banner-copy > p:not(.home-subtitle), .home-shop-banner-inner > div > p:not(.home-subtitle) { max-width: 500px; margin-top: 14px; color: var(--fg-muted); font-size: 18px; line-height: 28px; }
+.home-nails-banner .home-hero-actions { margin-top: 24px; }
+.home-nails-banner-inner > img { width: 100%; height: 344px; object-fit: cover; object-position: center 56%; border-radius: var(--r-concha); }
+.home-shop-banner { padding-block: 48px; background: var(--mr-espuma-50); }
+.home-shop-banner-inner { display: grid; grid-template-columns: 1.08fr .72fr; align-items: center; gap: clamp(32px,7vw,96px); }
+.home-shop-banner-inner figure { position: relative; height: 260px; overflow: hidden; border-radius: var(--r-concha); }
+.home-shop-banner-inner figure::after { position: absolute; inset: 45% 0 0; content: ""; background: linear-gradient(transparent,rgb(15 50 54 / .68)); }
+.home-shop-banner-inner figure img { width: 100%; height: 100%; object-fit: cover; }
+.home-shop-banner-inner figcaption { position: absolute; z-index: 1; inset: auto 20px 16px; color: white; font-size: 14px; }
+.home-shop-banner .home-hero-actions { align-items: center; margin-top: 24px; }
 .home-subtitle { margin-bottom: 8px !important; color: var(--mr-arcilla); font: 600 13px/18px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
 .home-nails-services { margin-top: 30px !important; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 48px; }
 .home-nails-services li { min-height: 140px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding-block: 22px; }
@@ -376,14 +386,18 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 .home-shop-closer .home-button { margin-top: 24px; }
 @media (max-width: 1023px) {
   .home-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .home-secondary-hero { --home-hero-top: 100px; --home-hero-title: 64px; --home-hero-line: 68px; min-height: 566px; }
   .home-nails-note .home-wrap { gap: 28px; }
 }
 @media (max-width: 620px) {
-  .home-secondary-hero { --home-hero-top: 98px; --home-hero-title: 46px; --home-hero-line: 50px; min-height: 570px; }
-  .home-secondary-hero .home-hero-content { padding-bottom: 136px; }
-  .home-secondary-hero .home-hero-actions { gap: 10px; }
-  .home-secondary-hero .home-hero-content > p:not(.home-subhero-kicker) { max-width: none; }
+  .home-nails-banner, .home-shop-banner { padding-block: 28px 34px; }
+  .home-nails-banner-inner, .home-shop-banner-inner { grid-template-columns: 1fr; gap: 22px; }
+  .home-nails-banner-copy h1, .home-shop-banner h1 { font-size: 38px; line-height: 42px; }
+  .home-nails-banner-copy > p:not(.home-subtitle), .home-shop-banner-inner > div > p:not(.home-subtitle) { font-size: 16px; line-height: 24px; }
+  .home-nails-banner-inner > img { height: 238px; }
+  .home-nails-banner .home-hero-actions { flex-wrap: nowrap; gap: 8px; }
+  .home-nails-banner .home-button { flex: 1 1 0; min-width: 0; padding-inline: 10px; white-space: normal; text-align: center; font-size: 13px; }
+  .home-shop-banner-inner figure { height: 200px; }
+  .home-shop-banner .home-hero-actions { flex-wrap: wrap; }
   .home-nails-services, .home-nails-note .home-wrap { grid-template-columns: 1fr; }
   .home-nails-services { column-gap: 0; }
   .home-nails-services li { min-height: 116px; }
