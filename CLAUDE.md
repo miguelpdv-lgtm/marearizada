@@ -68,7 +68,7 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 ## Trabajo reciente y despliegue
 
 - La nueva landing se generó desde el prototipo Figma en `codex/new-marea`.
-- Cambio de contexto actual (rama `codex/new-marea`): servicios de portada y Nails leídos desde Supabase; catálogo y páginas individuales indexables de rizos y Nails; agenda reubicada al shell nuevo con navbar sticky en sus pantallas y enlaces de landing al flujo existente. Ver estado del despliegue en la última entrada de esta sección.
+- Cambio de contexto actual (rama `codex/new-marea`): servicios de portada y Nails leídos desde Supabase; catálogo y páginas individuales indexables de rizos y Nails; agenda reubicada al shell nuevo con navbar sticky en sus pantallas y enlaces de landing al flujo existente.
 - Commit `a2def31`: navbar uniforme, enlace «Ver todos» y centrado de patrones.
 - Commit `ac244aa`: extensión hacia abajo de 36 px para las olas del hero y footer.
 - Commit `9e401d7`: páginas iniciales de Nails y Shop.
@@ -85,6 +85,8 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - Producción actualizada desde `codex/new-marea` en el deployment `dpl_7wED4H2FHm478icUDsnE61oTsD6f` (READY), asociado al código `93c54fe`; alias `https://marea-rizada.vercel.app/`. Nails y Shop muestran el mismo alto de hero en escritorio y móvil.
 - Commit `253601c`: Shop lee productos reales o demo de Supabase por petición. La migración crea `isDemo`, la categoría de prueba y tres productos ficticios; el modo demo se excluye de ventas, agenda y promociones.
 - Producción actualizada desde `codex/new-marea` en el deployment `dpl_2R637Ai8J6Ff7EwZ97uGb4eKVJCv` (READY), asociado al commit `253601c`. `prisma migrate deploy` se completó en el build; se verificó que los tres productos se leen desde la base y que el carrito confirma simulación sin enviar ni cobrar.
+- Commit `4ebec60`: reservas, retorno de pago y cambio de cita usan el shell nuevo; el inicio consulta los cuatro servicios activos de rizos en Supabase; se agregaron catálogo y páginas individuales indexables para servicios de rizos y Nails, con enlaces al flujo de reserva y schema `Service`. Las páginas de producto individual quedan como regla para cuando se publique el catálogo Shop.
+- Producción actualizada desde `codex/new-marea` en el deployment `dpl_AWsZ6xestCY1QDJQHK5ie5AL1Tag` (READY), commit `4ebec60`, alias `https://marea-rizada.vercel.app/`. Se comprobó respuesta 200 en inicio, catálogo y detalle de todos los servicios de rizos y Nails, `/nails` y `/reservar`; los CTA de servicios de rizos y Nails abren la agenda con el servicio correcto preseleccionado. Las páginas individuales incluyen datos estructurados `Service`. En producción el build generó 34 páginas estáticas y completó el despliegue.
 - Pendiente: el usuario debe indicar si los pedidos Shop usan el WhatsApp general, un número específico o Instagram temporalmente; no hay un WhatsApp configurado en producción y el carrito conserva el fallback a Instagram.
 
 ## Mantenimiento obligatorio
