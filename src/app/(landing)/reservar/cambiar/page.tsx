@@ -31,21 +31,21 @@ export default async function CambiarCitaPage({
   const settings = await getSettings();
 
   return (
-    <section className="bg-cream">
-      <div className="shell py-16 md:py-24">
-        <div className="text-center">
-          <p className="t-eyebrow text-terra-deep">{cita ? `Cita ${cita.code}` : "Tu cita"}</p>
-          <h1 className="t-editorial mt-4 text-balance text-ink">Cambiar mi cita</h1>
-        </div>
+    <section className="rf rf-change-page">
+      <div className="rf-wrap">
+        <header className="rf-change-heading">
+          <h1>Cambiar mi cita</h1>
+          <p className="rf-lead">Busca tu reserva o elige un nuevo horario disponible.</p>
+        </header>
 
         {!cita ? (
-          <div className="mx-auto mt-10 max-w-md">
+          <div className="rf-change-search">
             {codigo && t && (
-              <p className="mb-5 border border-terra/40 bg-paper px-4 py-3 text-sm text-terra">
+              <p className="rf-empty rf-change-notice">
                 Ese enlace ya no es válido. Busca tu cita con el código y tu celular.
               </p>
             )}
-            <p className="mb-6 text-center text-muted">
+            <p className="rf-change-help">
               Escribe el código que te llegó al reservar (por ejemplo <strong>MR-7K3P</strong>) y el
               celular con el que reservaste.
             </p>
@@ -55,8 +55,8 @@ export default async function CambiarCitaPage({
           <Detalle cita={cita} token={t!} whatsappGeneral={settings.get("contact.whatsapp")} />
         )}
 
-        <p className="mt-12 text-center text-sm text-muted">
-          <Link href="/reservar" className="underline underline-offset-4 hover:text-terra">
+        <p className="rf-change-return">
+          <Link href="/reservar">
             Reservar una cita nueva
           </Link>
         </p>
@@ -86,35 +86,35 @@ async function Detalle({
   const fecha = fechaBogota(cita.startsAt);
 
   return (
-    <div className="mx-auto mt-10 max-w-3xl">
-      <div className="tarjeta mx-auto max-w-md border-2 border-stone bg-paper p-6">
-        <p className="t-small mb-3 text-clay">Tu cita ahora</p>
-        <dl className="space-y-2.5 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">Servicio</dt>
-            <dd className="text-right text-ink">{cita.service.name}</dd>
+    <div className="rf-change-content">
+      <div className="rf-change-summary">
+        <h2>Tu cita ahora</h2>
+        <dl>
+          <div>
+            <dt>Servicio</dt>
+            <dd>{cita.service.name}</dd>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">Cuándo</dt>
-            <dd className="text-right font-semibold text-ink">
+          <div>
+            <dt>Cuándo</dt>
+            <dd>
               {etiquetaFecha(fecha)} · {hora12(horaBogota(cita.startsAt))}
             </dd>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">Dónde</dt>
-            <dd className="text-right text-ink">
+          <div>
+            <dt>Dónde</dt>
+            <dd>
               {cita.branch.city}
-              <span className="block text-xs text-muted">{cita.branch.address}</span>
+              <span>{cita.branch.address}</span>
             </dd>
           </div>
         </dl>
       </div>
 
       {motivo ? (
-        <div className="mx-auto mt-8 max-w-md text-center">
-          <p className="border border-gold-500 bg-gold-100 px-4 py-3 text-sm text-ink">{motivo}</p>
+        <div className="rf-change-blocked">
+          <p className="rf-empty rf-change-notice">{motivo}</p>
           {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-6">
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="rf-btn rf-btn--outline">
               Escribirnos por WhatsApp
             </a>
           )}

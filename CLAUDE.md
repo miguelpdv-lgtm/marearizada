@@ -18,13 +18,26 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 
 | Ruta | Propósito | Implementación |
 | --- | --- | --- |
-| `/` | Landing principal del salón de rizos: hero, 4 servicios, método (antes/después y tres pasos), patrones, familia Marea, preguntas y cierre. | `src/app/(landing)/page.tsx` |
-| `/nails` | Página propia de Nails: hero fotográfico de fondo, servicios/precios activos de categorías de agenda `NAILS`, reserva y acceso a Instagram. | `src/app/(landing)/nails/page.tsx` |
+| `/` | Landing principal del salón de rizos: hero, cuatro servicios activos destacados de Supabase, método, familia Marea, preguntas y cierre. | `src/app/(landing)/page.tsx` |
+| `/servicios` | Catálogo público de los servicios reservables de rizos. | `src/app/(landing)/servicios/` |
+| `/servicios/[slug]` | Página individual indexable para cada servicio activo de la agenda `SALON`; el CTA preselecciona el servicio al reservar. | `src/app/(landing)/servicios/[slug]/` |
+| `/nails` | Página propia de Nails: hero fotográfico de fondo, servicios/precios activos de la agenda `NAILS`, enlaces a detalle, reserva e Instagram. | `src/app/(landing)/nails/page.tsx` |
+| `/nails/servicios` | Catálogo público de los servicios reservables de Nails y sus categorías. | `src/app/(landing)/nails/servicios/` |
+| `/nails/servicios/[slug]` | Página individual indexable para cada servicio activo de Nails; el CTA preselecciona el servicio al reservar. | `src/app/(landing)/nails/servicios/[slug]/` |
 | `/shop` | Tienda dinámica conectada a Supabase: usa productos activos reales; si no los hay, carga registros de prueba de la base y simula el pedido localmente. | `src/app/(landing)/shop/page.tsx`, `ShopCatalogo.tsx` |
-| `/reservar` | Flujo de reservas existente; recibe `?servicio=<id>` para abrir en el servicio correspondiente. | `src/app/(site)/reservar/` |
+| `/reservar` | Flujo de reservas existente, ya dentro del shell nuevo; recibe `?servicio=<id>` para pasar directamente al paso de profesionales con el servicio seleccionado. Cambios de cita, abono y retorno comparten la navbar sticky. | `src/app/(landing)/reservar/` |
 | `/admin` | Panel existente, con agenda, servicios, inventario, clientes y ventas. | `src/app/admin/` |
 
-`src/app/(landing)/BrandShell.tsx` comparte la navbar, el footer y las olas con las páginas públicas. `src/app/(landing)/portada.css` importa el sistema del sitio y define la identidad visual compartida. Nails y Shop viven en `(landing)` para no heredar el encabezado/pie anteriores de `(site)`.
+`src/app/(landing)/BrandShell.tsx` comparte navbar sticky, footer y olas con las páginas públicas de la nueva web. `src/app/(landing)/portada.css` importa el sistema del sitio y define la identidad visual compartida. Landing, Nails, Shop, catálogos/detalles y todas las pantallas de reserva viven en `(landing)` para mantener esa navegación y no heredar el encabezado/pie anteriores de `(site)`.
+
+## Servicios, agenda e indexación
+
+- Los registros activos y reservables de Supabase son la fuente de verdad para nombres, precios, duraciones y categorías públicas. `src/lib/servicios-publicos.ts` centraliza la consulta por agenda, excluye categorías/servicios inactivos y limita servicios con sede a la sede activa.
+- La portada muestra hasta cuatro servicios destacados de `SALON`; el catálogo `/servicios` y `/nails/servicios` incluye la carta pública reservable completa de cada agenda. No mantener una segunda lista de precios copiada en los componentes.
+- Cada servicio tiene ruta canónica individual con metadatos, Open Graph, JSON-LD de `Service` y entrada dinámica en `sitemap.xml`. Las rutas están separadas por agenda: `/servicios/[slug]` para rizos y `/nails/servicios/[slug]` para Nails.
+- Los CTA de agendar de la nueva landing abren `/reservar`; los CTA de una ficha usan `/reservar?servicio=<id>` y conservan la disponibilidad de profesionales/horarios del flujo existente.
+- `D:/Downloads/SERVICIOSS.xlsx` se revisó como referencia de catálogo. Tiene categorías, precios y duraciones que no coinciden con la agenda activa de Supabase (incluye duraciones de 10 min para servicios largos y categorías cruzadas); no importar ni sobreescribir registros de producción con ese archivo sin una versión reconciliada.
+- La regla prevista para productos es mantener páginas individuales indexables cuando se habilite esa fase; el catálogo Shop actual aún no tiene rutas públicas por producto.
 
 ## Sistema visual acordado
 
@@ -40,7 +53,7 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 
 ## Estado de Nails y Shop
 
-- `/nails` muestra servicios y precios activos de las categorías Nails; el enlace de reserva incluye el primer servicio disponible. No inventar precios ni servicios reales.
+- `/nails` y sus rutas de servicios muestran servicios y precios activos de la agenda Nails; reservar conserva el id del registro activo. No inventar precios ni servicios reales.
 - `/nails` y `/shop` comparten el mismo tamaño de hero: 440 px en escritorio y 500 px en móvil. Cada hero usa su foto como fondo, con una capa de contraste para el texto; no renderiza una foto en primer plano dentro de esa sección.
 - Nails y Shop usan fotos provisionales de Unsplash en sus fondos y bloques editoriales; las fuentes están en `public/landing/unsplash/FUENTES.md`. Sustituir las rutas cuando lleguen las fotos propias.
 - La animación inicial de la portada utiliza un fondo sal marina, nombre en abismo y control en marea, a juego con la versión clara del sitio.
@@ -55,6 +68,7 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 ## Trabajo reciente y despliegue
 
 - La nueva landing se generó desde el prototipo Figma en `codex/new-marea`.
+- Cambio de contexto actual (rama `codex/new-marea`): servicios de portada y Nails leídos desde Supabase; catálogo y páginas individuales indexables de rizos y Nails; agenda reubicada al shell nuevo con navbar sticky en sus pantallas y enlaces de landing al flujo existente. Ver estado del despliegue en la última entrada de esta sección.
 - Commit `a2def31`: navbar uniforme, enlace «Ver todos» y centrado de patrones.
 - Commit `ac244aa`: extensión hacia abajo de 36 px para las olas del hero y footer.
 - Commit `9e401d7`: páginas iniciales de Nails y Shop.

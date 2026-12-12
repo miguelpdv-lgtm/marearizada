@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 
 import { etiquetaFecha, hora12 } from "../fechas";
 import { buscarMiCita, cambiarMiCita, diasParaCambiar, horasParaCambiar } from "./actions";
-import "../reserva.css";
 
-const entrada = "rf-input w-full";
+const entrada = "rf-input";
 const DIAS_VISIBLES = 21;
 const CORTOS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -36,21 +35,21 @@ export function BuscarCita({ codigoInicial }: { codigoInicial: string }) {
           router.push(r.url);
         });
       }}
-      className="space-y-5 border-2 border-stone bg-paper p-6"
+      className="rf-change-form"
     >
-      <label className="block">
-        <span className="mb-2 block text-sm font-medium text-ink">Código de la cita</span>
+      <label className="rf-field">
+        <span>Código de la cita</span>
         <input
           value={codigo}
           onChange={(e) => setCodigo(e.target.value.toUpperCase())}
           placeholder="MR-7K3P"
           autoCapitalize="characters"
           autoComplete="off"
-          className={`${entrada} font-mono tracking-[0.08em]`}
+          className={`${entrada} rf-code-input`}
         />
       </label>
-      <label className="block">
-        <span className="mb-2 block text-sm font-medium text-ink">Celular con el que reservaste</span>
+      <label className="rf-field">
+        <span>Celular con el que reservaste</span>
         <input
           value={celular}
           onChange={(e) => setCelular(e.target.value)}
@@ -60,8 +59,8 @@ export function BuscarCita({ codigoInicial }: { codigoInicial: string }) {
           className={entrada}
         />
       </label>
-      {error && <p className="text-sm text-terra">{error}</p>}
-      <button type="submit" disabled={pending} className="btn btn-primary w-full disabled:opacity-60">
+      {error && <p className="rf-err" role="alert">{error}</p>}
+      <button type="submit" disabled={pending} className="rf-btn rf-btn--full">
         {pending ? "Buscando…" : "Buscar mi cita"}
       </button>
     </form>

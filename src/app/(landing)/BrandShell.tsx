@@ -3,9 +3,10 @@ import Link from "next/link";
 
 import { MenuMovil, MovimientoMarea } from "./interacciones";
 import { IconReservas } from "@/components/ui/icons";
+import "./portada.css";
 
 const assets = "/landing/figma/";
-const nav = [["Rizos", "/#servicios"], ["El método", "/#metodo"], ["Nails", "/nails"], ["Shop", "/shop"]] as const;
+const nav = [["Servicios", "/servicios"], ["El método", "/#metodo"], ["Nails", "/nails"], ["Shop", "/shop"]] as const;
 const capas = [
   ["b064e9f24d3d52ca.svg", "2109b8f065df09e8.svg", "24d8ef8e9a9ff5d8.svg", "3fef00c13424fca3.svg"],
   ["072dcf49a2bd929a.svg", "83cb1f0a2c0c851d.svg", "cfd4a488e6d529bd.svg", "aef6405c5357c569.svg"],

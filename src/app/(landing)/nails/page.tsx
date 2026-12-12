@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { prisma } from "@/lib/db";
-import { formatCOP } from "@/lib/format";
+import { getServiciosPublicos, rutaReserva, rutaServicio, textoPrecio } from "@/lib/servicios-publicos";
 import { IconFlecha, IconInstagram, IconReservas } from "@/components/ui/icons";
 
 import { BrandShell } from "../BrandShell";
@@ -14,15 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function NailsPage() {
-  let servicios: { id: string; name: string; tagline: string | null; durationMin: number; price: number }[] = [];
-  try {
-    const categorias = await prisma.serviceCategory.findMany({
-      where: { active: true, agenda: "NAILS" }, orderBy: { order: "asc" },
-      include: { services: { where: { active: true, bookable: true }, orderBy: { order: "asc" } } },
-    });
-    servicios = categorias.flatMap((categoria) => categoria.services);
-  } catch { /* La estructura y el contenido de prueba siguen visibles sin conexión local. */ }
-  const reservarNails = servicios[0] ? `/reservar?servicio=${encodeURIComponent(servicios[0].id)}` : "/reservar";
+  const servicios = await getServiciosPublicos("NAILS");
+  const reservarNails = servicios[0] ? rutaReserva(servicios[0]) : "/reservar";
 
   return <BrandShell>
     <section className="home-brand-banner home-brand-banner--nails" aria-labelledby="nails-titulo">
@@ -37,8 +29,10 @@ export default async function NailsPage() {
     <section className="home-services" aria-labelledby="nails-servicios-titulo"><div className="home-wrap">
       <div className="home-services-heading"><div><p className="home-subtitle">Un momento para ti</p><h2 id="nails-servicios-titulo">Elige tu servicio</h2></div><a className="home-family-instagram" href="https://instagram.com/marea.rizada_nails" target="_blank" rel="noopener noreferrer"><IconInstagram className="home-button-icon" /> Ver diseños</a></div>
       {servicios.length ? <ul className="home-nails-services">{servicios.map((servicio) => <li key={servicio.id}>
-        <div><h3>{servicio.name}</h3>{servicio.tagline && <p>{servicio.tagline}</p>}<small>{servicio.durationMin} min aprox.</small></div><strong>{formatCOP(servicio.price)}</strong>
+        <div><h3><Link href={rutaServicio(servicio, "NAILS")}>{servicio.name}</Link></h3>{servicio.tagline && <p>{servicio.tagline}</p>}<small>{servicio.durationMin} min aprox.</small></div>{textoPrecio(servicio) && <strong>{textoPrecio(servicio)}</strong>}
+        <Link className="home-nails-service-link" href={rutaServicio(servicio, "NAILS")}>Ver detalle <IconFlecha className="home-button-icon" /></Link>
       </li>)}</ul> : <p className="home-nails-empty">Estamos preparando la carta de servicios. Escríbenos para conocer las opciones.</p>}
+      <Link className="home-text-link" href="/nails/servicios">Ver todos los servicios <IconFlecha className="home-button-icon" /></Link>
       <Link className="home-button home-button--outline home-nails-cta" href={reservarNails}><IconReservas className="home-button-icon" />Reservar en Nails</Link>
     </div></section>
 

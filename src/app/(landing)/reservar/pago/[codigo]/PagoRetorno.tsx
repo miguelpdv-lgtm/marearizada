@@ -5,7 +5,6 @@ import { useState } from "react";
 import { PagoAbono } from "../../PagoAbono";
 import { TarjetaConfirmada } from "../../TarjetaConfirmada";
 import type { InfoPago, ResumenCita } from "../../resumen";
-import "../../reserva.css";
 
 export function PagoRetorno({
   codigo,

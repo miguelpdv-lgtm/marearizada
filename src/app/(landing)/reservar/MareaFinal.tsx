@@ -33,7 +33,6 @@ export function MareaFinal({ children, etiqueta }: { children: ReactNode; etique
     };
     size();
     window.addEventListener("resize", size);
-    document.body.style.overflow = "hidden";
 
     type Capa = { ctx: CanvasRenderingContext2D; color: string; off: number; amp: number; k: number; sp: number; ph: number; curl: number };
     const capas: Capa[] = [
@@ -108,12 +107,11 @@ export function MareaFinal({ children, etiqueta }: { children: ReactNode; etique
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", size);
-      document.body.style.overflow = "";
     };
   }, []);
 
   return (
-    <div className="rf-done" role="dialog" aria-modal="true" aria-label={etiqueta}>
+    <section className="rf-done" aria-label={etiqueta}>
       <canvas ref={atras} aria-hidden="true" />
       <svg ref={botella} className="rf-bottle" viewBox="0 0 96 44" aria-hidden="true">
         <path d="M8 22c0-9 6-14 16-14h38c4 0 7 2 9 5l3 3h9v12h-9l-3 3c-2 3-5 5-9 5H24C14 36 8 31 8 22z" fill="#BDEEEF" fillOpacity=".55" stroke="#FFFFFF" strokeWidth="2" />
@@ -124,7 +122,7 @@ export function MareaFinal({ children, etiqueta }: { children: ReactNode; etique
       </svg>
       <canvas ref={adelante} aria-hidden="true" />
       {children}
-    </div>
+    </section>
   );
 }
 

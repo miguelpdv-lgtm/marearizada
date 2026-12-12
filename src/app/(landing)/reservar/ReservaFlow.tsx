@@ -18,7 +18,6 @@ import { etiquetaFecha, hora12 } from "./fechas";
 import { PagoAbono } from "./PagoAbono";
 import type { ResumenCita } from "./resumen";
 import { TarjetaConfirmada } from "./TarjetaConfirmada";
-import "./reserva.css";
 
 export type Servicio = {
   id: string;
@@ -26,6 +25,7 @@ export type Servicio = {
   tagline: string | null;
   durationMin: number;
   price: number;
+  priceFrom: boolean;
   hidePrice: boolean;
   /** Promoción automática vigente, si la hay. */
   promo: { etiqueta: string; precioFinal: number } | null;
@@ -282,7 +282,7 @@ export function ReservaFlow({
   const errorDe = (campo: string) => (error?.campo === campo ? error.texto : null);
 
   return (
-    <div className="rf">
+    <div className={`rf${linea?.variante === "nails" ? " rf--nails" : ""}`}>
       <div className="rf-wrap">
         <div className="rf-bar">
           {paso > 1 && !(paso === 2 && lineas.length === 1) && (
@@ -319,13 +319,14 @@ export function ReservaFlow({
         <section key={paso} className={`rf-screen ${direccion === "prev" ? "rf-in-prev" : "rf-in-next"}`} aria-live="polite">
           {paso === 1 && (
             <>
-              <h1 ref={titulo} tabIndex={-1}>¿Qué quieres agendar?</h1>
+              <h1 ref={titulo} tabIndex={-1}>¿Qué te gustaría cuidar hoy?</h1>
+              <p className="rf-lead">Elige una línea de servicio. Después verás opciones, profesionales y horarios disponibles en la agenda.</p>
               <div className="rf-choices">
                 {lineas.map((l) => (
                   <button
                     key={l.id}
                     type="button"
-                    className="rf-choice rf-choice--line"
+                    className={`rf-choice rf-choice--line rf-choice--${l.variante}`}
                     aria-pressed={lineaId === l.id}
                     onClick={() =>
                       elegir(() => {
@@ -384,11 +385,11 @@ export function ReservaFlow({
                             {" · "}
                             {s.promo ? (
                               <>
-                                <s className="rf-old">{formatCOP(s.price)}</s> {formatCOP(s.promo.precioFinal)}{" "}
+                                <s className="rf-old">{formatCOP(s.price)}</s> {s.priceFrom ? "Desde " : ""}{formatCOP(s.promo.precioFinal)}{" "}
                                 <span className="rf-promo">{s.promo.etiqueta}</span>
                               </>
                             ) : (
-                              formatCOP(s.price)
+                              `${s.priceFrom ? "Desde " : ""}${formatCOP(s.price)}`
                             )}
                           </>
                         )}

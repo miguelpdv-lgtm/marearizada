@@ -72,6 +72,7 @@ export default async function ReservarPage({
               tagline: s.tagline,
               durationMin: s.durationMin,
               price: s.price,
+              priceFrom: s.priceFrom,
               hidePrice: s.hidePrice,
               promo: promo ? { etiqueta: etiquetaPromocion(promo.promocion), precioFinal: promo.precioFinal } : null,
             };
@@ -89,20 +90,19 @@ export default async function ReservarPage({
     );
 
     return (
-      <section className="bg-canvas">
-        <div className="shell py-24 text-center">
-          <p className="t-eyebrow text-terra-deep">Agenda</p>
-          <h1 className="t-editorial mt-4 text-ink">
+      <section className="rf-paused">
+        <div className="home-wrap">
+          <h1>
             {sinPasarela ? "La reserva en línea abre muy pronto" : "La reserva en línea está en pausa"}
           </h1>
-          <p className="mx-auto mt-5 max-w-md text-muted">Escríbenos y te agendamos de una vez.</p>
-          <div className="mt-9 flex flex-wrap justify-center gap-4">
+          <p>Escríbenos y te ayudamos a agendar tu visita.</p>
+          <div className="rf-paused-actions">
             {wa && (
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="home-button home-button--foam">
                 Escribir por WhatsApp
               </a>
             )}
-            <Link href="/" className="btn btn-outline">
+            <Link href="/" className="home-button home-button--outline">
               Volver al inicio
             </Link>
           </div>

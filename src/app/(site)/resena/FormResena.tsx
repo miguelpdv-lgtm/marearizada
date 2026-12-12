@@ -3,8 +3,8 @@
 import { useState, useTransition, type FormEvent } from "react";
 
 import { enviarResena } from "./actions";
-import { SelloMarea } from "../reservar/MareaFinal";
-import "../reservar/reserva.css";
+import { SelloMarea } from "../../(landing)/reservar/MareaFinal";
+import "../../(landing)/reservar/reserva.css";
 
 const ETIQUETAS = ["", "No me gustó", "Regular", "Bien", "Muy bien", "Me encantó"];
 
