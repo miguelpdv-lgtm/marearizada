@@ -1,40 +1,62 @@
-# Marea Rizada — contexto del proyecto
+# Marea Rizada — contexto de producto y desarrollo
 
-Plataforma (sitio + reservas en línea + panel) de **Marea Rizada**, salón de rizos y Nails en **Cartagena**, **un solo local**. Rama de trabajo: `plataforma` (`main` sigue siendo la landing estática en GitHub Pages hasta el lanzamiento). Plan contratado: **Completo**. Contacto comercial: Miguel Posada.
+Lee este archivo al empezar trabajo en el sitio. Para cualquier cambio de página, producto, UX, marca, navegación, contenido o infraestructura, sigue también la skill [marea-project-context](.claude/skills/marea-project-context/SKILL.md) y actualiza este contexto al terminar el cambio.
 
-## Stack y dónde vive
-- Next.js 15 (App Router) · React 19 · TypeScript · Tailwind 4 · Prisma 6 + PostgreSQL · Zod. Sistema de diseño en `public/design-system/` (marea, espuma, abismo, concha, arcilla; Shantell Sans + Figtree; botones de letrero, sin píldoras).
-- Sitio de prueba: https://marea-rizada.vercel.app (panel en `/admin`). Vercel (equipo `miguelpdv-lgtms-projects`, plan Pro) + Supabase (proyecto `marea-rizada`, org "Velas", id `yqsfpojqtnzedfknzfqa`). La app se conecta con el rol `marea_app`. Credenciales: NUNCA en el repo; el acceso al panel se entregó por archivo al dueño.
-- Publicar: la CLI de Vercel no persiste entre sesiones (hay que iniciar sesión de nuevo con `vercel login`). El repo NO está conectado a Vercel (el remoto se llama `craneum`; GitHub redirige a `marearizada`). `npm run vercel-build` aplica migraciones y, con `SEED_ON_BUILD=true`, carga el seed.
-- Local: Postgres 16 en el puerto 5433 (`/var/lib/postgresql/marea-dev`, trust), `.env` local (ignorado por git). Seed: `npx tsx --env-file=.env prisma/seed.ts`. Cerrar el servidor con `pkill -f next-server`.
+## Producto
 
-## Decisiones tomadas
-- **Abono obligatorio** para reservar: el cupo queda apartado (`POR_PAGAR`, `holdUntil`, 20 min por defecto) y la cita se confirma al aprobarse el pago. Porcentaje del abono y minutos, en Configuración.
-- **Cancelar = escribirle al salón** (no hay botón). La clienta sí puede cambiar fecha y hora desde el enlace del correo.
-- **Pasarela de pagos: solo Wompi** (pendiente de integrar). Sin pasarela ni `PAGOS_DE_PRUEBA=true`, `/reservar` se cierra. Bold fue retirado.
-- **Correo: Brevo** (decidido; reemplaza a Resend, que es lo que hay en el código hoy).
-- **Comisiones por servicio**, % por categoría (editable en Servicios → Categorías; opcional por servicio): Cabello 30, Nails 50, Cejas 50, Pestañas 50, Depilación 40. Los productos no comisionan. Cada línea de venta guarda el % vigente.
-- Agenda del panel con pestañas **Salón / Nails** (campo `agenda` de cada categoría). Cejas, Pestañas y Depilación están en Nails (por confirmar con el cliente).
-- Un solo local: selectores de local ocultos en el panel.
-- Panel con layout propio (barra lateral de abismo en escritorio; barra superior + pestañas en celular) y alineado al sistema de diseño.
-- Cupones, recordatorio del mismo día (lo dispara la primera entrada al panel de cada día, `src/lib/correo/recordatorio-dia.ts`; el del día anterior se quitó) y reseñas con aprobación ya construidos. Tarea diaria: `GET /api/cron/diario` con `CRON_SECRET` (programada en `vercel.json`).
+Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. El cabello rizado es el servicio principal. La marca también incluye Nails y una tienda de productos para la rutina en casa. La landing de `/` debe conservar el protagonismo del salón de rizos; Nails y Shop son líneas secundarias con destinos públicos propios.
 
-## Pendientes (por prioridad)
-1. **Integrar Wompi**: pasos en `src/lib/pasarela.ts` (Web Checkout con firma de integridad, webhook con checksum, conciliación en `/reservar/pago/[codigo]`). Necesita: llave pública, secreto de integridad y secreto de eventos de la cuenta del salón.
-2. **Cambiar el envío de correo de Resend a Brevo** (`src/lib/correo/enviar.ts`, variables `.env.example`, README y política de datos, que hoy mencionan al proveedor de correo). Necesita: cuenta Brevo, clave API y dominio remitente verificado (SPF/DKIM/DMARC).
-3. **Datos reales** (los pasa Miguel luego; las fotos de `public/landing/` salvo la fachada son de Unsplash, de prototipo: cambiarlas por fotos propias del salón): dirección, WhatsApp, correo, razón social, NIT y ciudad (en Configuración); servicios con precios reales (el Excel de Ingrid ya está en `prisma/catalogo/servicios-reales.json`; se carga con `prisma/importar-servicios.ts`; faltan confirmar 88 duraciones, ver `docs/servicios-por-confirmar.xlsx`); equipo con fotos, horarios y servicios; logo en vector; textos legales revisados por un abogado.
-4. **Cuentas a nombre del salón**: Supabase (hoy en la org "Velas"), Vercel (hoy el plan Pro de Miguel), dominio propio, y conectar el repo a Vercel (Settings → Git, rama de producción `plataforma`).
-5. Fotos subidas desde el panel: faltan `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`.
-6. Seguridad antes de lanzar: cambiar la contraseña del administrador y crear los usuarios del equipo; `CRON_SECRET` y `AUTH_SECRET` propios en producción.
-7. Pulido: objetivos táctiles de 40 px o menos (enlaces "Editar"/"Eliminar" en listas); probar en teléfonos reales; revisar Ventas y "Finalizar cita" en celular.
-8. Nombre "Marea Rizada" fijo en el código (menú, logo, correos): pasar a configuración si se reutiliza el panel con otros clientes.
-9. Manual de uso del panel para el equipo (el heredado era de Amicrespa; no se regeneró). `docs/manual` y `scripts/manual-*.mjs` son de ese manual.
-10. Decisiones abiertas con el cliente: qué pasa con el abono si la clienta cancela; si Cejas/Pestañas/Depilación van en la agenda de Nails.
+## Stack y repo
 
-## Datos de demostración
-`demo.sql` / `demo-limpiar.sql` (ids `demo-…`) cargan y quitan datos de ejemplo. Se usaron para grabar una presentación para otro cliente; NO deben quedar en producción. (Ver git: los archivos viven fuera del repo si no se commitearon; se pueden regenerar.) Presentación de ejemplo: https://claude.ai/artifact/8q3T1caRijZzREn9XBWzPb
+- Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 4, Prisma 6 y PostgreSQL/Supabase.
+- Rama de esta nueva web: `codex/new-marea`. La rama de plataforma anterior sigue como `plataforma`; no asumir que es la fuente de la landing nueva.
+- Proyecto Vercel `marea-rizada`; dominio público: https://marea-rizada.vercel.app/.
+- No guardar secretos, tokens ni datos personales en el repo. `.env` y configuraciones locales están ignorados.
+- Comandos: `npm run typecheck`, `npm run lint`, `npm run build`. El build local necesita `DATABASE_URL`; Vercel Production tiene el entorno de datos.
 
-## Convenciones
-- Español en todo texto visible. Sin píldoras ni botones redondos; títulos de un solo color y tipografía.
-- Antes de subir cambios: `npm run typecheck && npm run lint && npm run build`.
-- No crear PRs sin que se pidan. Commits con el pie de coautoría y enlace de sesión que indique la sesión.
+## Rutas y responsabilidades
+
+| Ruta | Propósito | Implementación |
+| --- | --- | --- |
+| `/` | Landing principal del salón de rizos: hero, 4 servicios, método (antes/después y tres pasos), patrones, familia Marea, preguntas y cierre. | `src/app/(landing)/page.tsx` |
+| `/nails` | Página de Nails con servicios activos de categorías de agenda `NAILS` y enlace de reserva preseleccionado. | `src/app/(landing)/nails/page.tsx` |
+| `/shop` | Catálogo público desde productos activos del panel, muestras para revisar diseño y carrito que prepara pedido por WhatsApp. | `src/app/(landing)/shop/page.tsx`, `ShopCatalogo.tsx` |
+| `/reservar` | Flujo de reservas existente; recibe `?servicio=<id>` para abrir en el servicio correspondiente. | `src/app/(site)/reservar/` |
+| `/admin` | Panel existente, con agenda, servicios, inventario, clientes y ventas. | `src/app/admin/` |
+
+`src/app/(landing)/BrandShell.tsx` comparte la navbar, el footer y las olas con las páginas públicas. `src/app/(landing)/portada.css` importa el sistema del sitio y define la identidad visual compartida. Nails y Shop viven en `(landing)` para no heredar el encabezado/pie anteriores de `(site)`.
+
+## Sistema visual acordado
+
+- Fuente de verdad: `public/design-system/` (`tokens.css`, `components.css`, `motion.css`, `tide.js`) y la landing nueva.
+- Paleta sal marina `#F2F8F7`, abismo `#0F3236`, espuma `#9EE5E7`, marea `#1C6F75`, concha `#CDAA9C` y arcilla `#9A5B49`. Shantell Sans para títulos, Figtree para lectura y Martian Mono para etiquetas/datos.
+- Mantener la navbar clara y uniforme, botones rectangulares, curvas de ola exportadas desde Figma, superficies claras y contraste legible. No aplicar el tema oscuro de la plataforma ni volver a componentes visuales antiguos.
+- En el hero de `/`: conservar la foto de la fachada, reserva y compra; las olas SVG restauradas usan 196 px en escritorio/mediano y 146 px en móvil, ocupando más altura hacia abajo. La intro de logo solo aparece en la portada, una vez por pestaña y respeta `prefers-reduced-motion`.
+- El footer usa las mismas curvas del hero en tonos de agua invertidos; el método conserva las olas animadas de los indicadores.
+- Servicios y Familia Marea son carruseles en responsive; se muestran cuatro servicios. El comparador antes/después queda bajo el título del método en móvil; la franja de patrones centra cada familia.
+- En Familia Marea, la acción de la card es interna: Salón → `#servicios`, Nails → `/nails`, Shop → `/shop`. Instagram es un botón separado.
+- Hero principal: «Reservar cita» y «Comprar productos».
+
+## Estado de Nails y Shop
+
+- `/nails` debe mantener el lenguaje visual de la landing nueva, mostrar servicios y precios activos que vengan de las categorías Nails, y llevar a reservar con un servicio Nails seleccionado. No inventar precios ni servicios reales. Las fotos propias finales y la definición completa de contenido aún pueden llegar después.
+- `/shop` debe mantener el mismo shell visual. Los productos reales vienen del catálogo administrado desde `/admin/productos`; las muestras visuales se identifican explícitamente como muestras, no tienen precio comercial ni modifican inventario.
+- El carrito puede preparar una solicitud por WhatsApp con productos, cantidades y subtotal de referencia. Las muestras generan un texto explícito de pedido de prueba.
+- El número de WhatsApp no está configurado en la consulta de producción observada. El usuario aún debe decidir si se usa el WhatsApp general del salón, uno específico de Shop o Instagram temporalmente. No adivinar ni inventar números.
+- No se ha definido checkout online, envío, recogida ni pagos para Shop; no declarar una compra como completada ni inventar políticas.
+
+## Trabajo reciente y despliegue
+
+- La nueva landing se generó desde el prototipo Figma en `codex/new-marea`.
+- Commit `a2def31`: navbar uniforme, enlace «Ver todos» y centrado de patrones.
+- Commit `ac244aa`: extensión hacia abajo de 36 px para las olas del hero y footer.
+- Commit `9e401d7`: páginas iniciales de Nails y Shop.
+- Commit `dc11356`: primer carrito con WhatsApp.
+- Commit `ca94073`: productos de prueba agregados al carrito con mensaje de seguridad.
+- La landing y las primeras versiones de Nails/Shop llegaron a producción. El rediseño para que Nails y Shop usen `BrandShell` está implementado localmente en `codex/new-marea`, revisado en 390 y 1440 px y con typecheck correcto; queda desplegar esta revisión.
+- El build de Preview falló por falta de `DATABASE_URL` en el entorno Preview; el build de Production sí tiene las variables Supabase y completó correctamente. Usar Production cuando se requiera consultar datos reales.
+- No reemplazar ni borrar silenciosamente las muestras hasta que existan productos/fotos reales o el usuario lo pida.
+
+## Mantenimiento obligatorio
+
+Después de cada cambio aprobado en código, diseño, copy, navegación, datos, despliegue o decisiones de producto, actualiza este archivo en el mismo cambio de trabajo: rutas afectadas, comportamiento nuevo, estado de producción y decisiones abiertas. Registra el cambio más reciente sin convertir este documento en un volcado del chat. Mantén secretos fuera. Si una decisión depende del usuario, anótala como pendiente hasta que responda.

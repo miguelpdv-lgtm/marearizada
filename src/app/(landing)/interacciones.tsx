@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { iniciarIntro } from "@/lib/marea/intro.js";
 
-export function MovimientoMarea() {
+export function MovimientoMarea({ intro = true }: { intro?: boolean }) {
   useEffect(() => {
     const portada = document.querySelector(".marea-home");
     if (!portada) return;
 
     let terminarIntro: ReturnType<typeof iniciarIntro>;
     const entrada = requestAnimationFrame(() => {
-      terminarIntro = iniciarIntro(".home-brand .home-mark");
+      if (intro) terminarIntro = iniciarIntro(".home-brand .home-mark");
     });
     const elementos = portada.querySelectorAll(".home-step-icon, .home-waves");
     const observador = new IntersectionObserver((entradas) => {
@@ -26,7 +26,7 @@ export function MovimientoMarea() {
       cancelAnimationFrame(entrada);
       terminarIntro?.();
     };
-  }, []);
+  }, [intro]);
 
   return null;
 }
