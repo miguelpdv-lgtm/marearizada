@@ -69,6 +69,8 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - El build de Preview falló por falta de `DATABASE_URL` en el entorno Preview; el build de Production sí tiene las variables Supabase y completó correctamente. Usar Production cuando se requiera consultar datos reales.
 - Commit `93c54fe`: heroes de Nails y Shop unificados en dimensiones y fondos fotográficos; catálogo vacío con tres productos ficticios de precio no nulo y carrito simulado sin WhatsApp ni cobro. Se comprobó tipado y render en 1440×900 y 390×844.
 - Producción actualizada desde `codex/new-marea` en el deployment `dpl_7wED4H2FHm478icUDsnE61oTsD6f` (READY), asociado al código `93c54fe`; alias `https://marea-rizada.vercel.app/`. Nails y Shop muestran el mismo alto de hero en escritorio y móvil.
+- Commit `253601c`: Shop lee productos reales o demo de Supabase por petición. La migración crea `isDemo`, la categoría de prueba y tres productos ficticios; el modo demo se excluye de ventas, agenda y promociones.
+- Producción actualizada desde `codex/new-marea` en el deployment `dpl_2R637Ai8J6Ff7EwZ97uGb4eKVJCv` (READY), asociado al commit `253601c`. `prisma migrate deploy` se completó en el build; se verificó que los tres productos se leen desde la base y que el carrito confirma simulación sin enviar ni cobrar.
 - Pendiente: el usuario debe indicar si los pedidos Shop usan el WhatsApp general, un número específico o Instagram temporalmente; no hay un WhatsApp configurado en producción y el carrito conserva el fallback a Instagram.
 
 ## Mantenimiento obligatorio
