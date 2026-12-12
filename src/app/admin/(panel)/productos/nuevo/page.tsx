@@ -10,7 +10,10 @@ export const metadata = { title: "Nuevo producto" };
 export default async function NewProductPage() {
   const user = await requireUser();
   const [categories, todasLasSedes] = await Promise.all([
-    prisma.productCategory.findMany({ orderBy: { order: "asc" } }),
+    prisma.productCategory.findMany({
+      where: { slug: { not: "catalogo-prueba-shop" } },
+      orderBy: { order: "asc" },
+    }),
     prisma.branch.findMany({
       where: { active: true },
       orderBy: { order: "asc" },

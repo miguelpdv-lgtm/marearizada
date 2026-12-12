@@ -382,6 +382,7 @@ model Product {
   featured        Boolean  @default(false)
   order           Int      @default(0)
   active          Boolean  @default(true)
+  isDemo          Boolean  @default(false)
 
   // Preparado para Fase 2 (tienda online + carrito + Bold).
   purchasable Boolean @default(false)
@@ -402,6 +403,7 @@ model Product {
   updatedAt  DateTime    @updatedAt
 
   @@index([active, order])
+  @@index([active, isDemo, order])
 }
 
 /// Stock de un producto en una sede puntual. La suma de estas filas es el

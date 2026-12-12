@@ -567,7 +567,7 @@ export async function lookupsReservaAdmin() {
     // Sin filtrar por `purchasable`: ese flag es para la tienda online
     // pública (Fase 2), no para vender un producto desde el panel.
     prisma.product.findMany({
-      where: { active: true },
+      where: { active: true, isDemo: false },
       select: { id: true, name: true, price: true },
       orderBy: { name: "asc" },
     }),

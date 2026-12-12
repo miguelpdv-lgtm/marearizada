@@ -20,7 +20,7 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 | --- | --- | --- |
 | `/` | Landing principal del salón de rizos: hero, 4 servicios, método (antes/después y tres pasos), patrones, familia Marea, preguntas y cierre. | `src/app/(landing)/page.tsx` |
 | `/nails` | Página propia de Nails: hero fotográfico de fondo, servicios/precios activos de categorías de agenda `NAILS`, reserva y acceso a Instagram. | `src/app/(landing)/nails/page.tsx` |
-| `/shop` | Tienda con hero fotográfico de fondo, catálogo público desde productos activos del panel y carrito. Sin productos activos, muestra un catálogo de prueba con pedido simulado localmente. | `src/app/(landing)/shop/page.tsx`, `ShopCatalogo.tsx` |
+| `/shop` | Tienda dinámica conectada a Supabase: usa productos activos reales; si no los hay, carga registros de prueba de la base y simula el pedido localmente. | `src/app/(landing)/shop/page.tsx`, `ShopCatalogo.tsx` |
 | `/reservar` | Flujo de reservas existente; recibe `?servicio=<id>` para abrir en el servicio correspondiente. | `src/app/(site)/reservar/` |
 | `/admin` | Panel existente, con agenda, servicios, inventario, clientes y ventas. | `src/app/admin/` |
 
@@ -44,9 +44,11 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - `/nails` y `/shop` comparten el mismo tamaño de hero: 440 px en escritorio y 500 px en móvil. Cada hero usa su foto como fondo, con una capa de contraste para el texto; no renderiza una foto en primer plano dentro de esa sección.
 - Nails y Shop usan fotos provisionales de Unsplash en sus fondos y bloques editoriales; las fuentes están en `public/landing/unsplash/FUENTES.md`. Sustituir las rutas cuando lleguen las fotos propias.
 - La animación inicial de la portada utiliza un fondo sal marina, nombre en abismo y control en marea, a juego con la versión clara del sitio.
-- `/shop` debe mantener el mismo shell visual. Los productos reales vienen del catálogo administrado desde `/admin/productos`.
-- Cuando no hay productos activos, Shop ofrece tres productos ficticios de precio no nulo para probar fichas, cantidades y carrito. Están marcados como productos de prueba, no se guardan en la base ni modifican inventario; el carrito solo simula el pedido en la página y nunca contacta a WhatsApp ni cobra.
-- Cuando hay productos reales, el carrito conserva el flujo de consulta por WhatsApp con artículos, cantidades y subtotal de referencia.
+- `/shop` mantiene el mismo shell visual y consulta el catálogo de Supabase por Prisma en cada petición (`force-dynamic`); los productos reales vienen de `/admin/productos`.
+- La migración `20261212100000_shop_demo_catalog` agrega `Product.isDemo` y tres registros de prueba con precios ficticios, stock cero y `purchasable=false`. Se usan solo cuando no hay productos reales activos y quedan identificados en Shop y el panel como `DEMO`.
+- Los registros demo viven en la base; no son constantes de la página. No cuentan como inventario, promociones, productos de venta en caja o artículos que puedan añadirse a una cita. Su carrito usa estado local y no contacta a WhatsApp ni cobra.
+- Cuando hay productos reales activos, Shop oculta los registros demo y el carrito conserva el flujo de consulta por WhatsApp con artículos, cantidades y subtotal de referencia.
+- Si falla la consulta de Supabase, Shop muestra un error de catálogo en vez de presentar los productos demo como si la conexión hubiera respondido sin resultados.
 - El número de WhatsApp no está configurado en la consulta de producción observada. El usuario aún debe decidir si se usa el WhatsApp general del salón, uno específico de Shop o Instagram temporalmente. No adivinar ni inventar números.
 - No se ha definido checkout online, envío, recogida ni pagos para Shop; no declarar una compra como completada ni inventar políticas.
 

@@ -165,7 +165,7 @@ export async function crearVenta(datos: VentaInput): Promise<VentaResultado> {
         staffId: vendedora(item.staffId),
       });
     } else {
-      const producto = await prisma.product.findUnique({ where: { id: item.id } });
+      const producto = await prisma.product.findFirst({ where: { id: item.id, isDemo: false } });
       if (!producto) return { ok: false, error: "Uno de los productos elegidos ya no existe." };
       const stockSede = await prisma.productStock.findUnique({
         where: { productId_branchId: { productId: producto.id, branchId: d.branchId } },

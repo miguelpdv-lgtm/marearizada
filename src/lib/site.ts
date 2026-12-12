@@ -143,7 +143,7 @@ async function conPromociones<T extends Product>(productos: T[]): Promise<T[]> {
 export const getFeaturedProducts = cache(async () =>
   conPromociones(
     await prisma.product.findMany({
-      where: { active: true },
+      where: { active: true, isDemo: false },
       orderBy: [{ featured: "desc" }, { order: "asc" }],
       include: { category: true },
       take: 8,
@@ -154,17 +154,26 @@ export const getFeaturedProducts = cache(async () =>
 export const getAllProducts = cache(async () =>
   conPromociones(
     await prisma.product.findMany({
-      where: { active: true },
+      where: { active: true, isDemo: false },
       orderBy: { order: "asc" },
       include: { category: true },
     }),
   ),
 );
 
+/** Productos de prueba almacenados en Supabase; solo se usan si Shop no tiene productos reales. */
+export const getShopDemoProducts = cache(async () =>
+  prisma.product.findMany({
+    where: { active: true, isDemo: true },
+    orderBy: { order: "asc" },
+    include: { category: true },
+  }),
+);
+
 /** Un producto activo por su slug, con la promoción vigente ya aplicada. */
 export const getProduct = cache(async (slug: string) => {
   const producto = await prisma.product.findFirst({
-    where: { slug, active: true },
+    where: { slug, active: true, isDemo: false },
     include: { category: true },
   });
   if (!producto) return null;
@@ -178,6 +187,7 @@ export const getRelatedProducts = cache(async (productId: string, categoryId: st
     await prisma.product.findMany({
       where: {
         active: true,
+        isDemo: false,
         id: { not: productId },
         ...(categoryId ? { categoryId } : {}),
       },

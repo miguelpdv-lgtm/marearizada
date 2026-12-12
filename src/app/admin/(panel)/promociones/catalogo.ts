@@ -15,7 +15,7 @@ export async function catalogoParaPromociones(): Promise<Catalogo> {
   const [productos, servicios, categoriasProducto, categoriasServicio] =
     await Promise.all([
       prisma.product.findMany({
-        where: { active: true },
+        where: { active: true, isDemo: false },
         orderBy: { name: "asc" },
         select: { id: true, name: true, brand: true },
       }),
@@ -25,7 +25,7 @@ export async function catalogoParaPromociones(): Promise<Catalogo> {
         select: { id: true, name: true, branch: { select: { city: true } } },
       }),
       prisma.productCategory.findMany({
-        where: { active: true },
+        where: { active: true, products: { some: { active: true, isDemo: false } } },
         orderBy: { order: "asc" },
         select: { id: true, name: true },
       }),

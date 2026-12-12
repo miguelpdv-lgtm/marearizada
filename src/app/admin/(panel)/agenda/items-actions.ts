@@ -131,7 +131,7 @@ export async function agregarProductoACita(
 
   const [cita, producto] = await Promise.all([
     prisma.appointment.findUnique({ where: { id: appointmentId } }),
-    prisma.product.findUnique({ where: { id: productId } }),
+    prisma.product.findFirst({ where: { id: productId, isDemo: false } }),
   ]);
   if (!cita) return { ok: false, error: "Esa cita ya no existe." };
   if (!producto) return { ok: false, error: "Ese producto ya no existe." };

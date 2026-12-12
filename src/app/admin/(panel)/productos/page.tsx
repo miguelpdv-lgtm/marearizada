@@ -149,6 +149,7 @@ export default async function ProductsAdminPage({
                 <Td>
                   <div className="flex flex-wrap gap-1.5">
                     <ActiveBadge active={product.active} />
+                    {product.isDemo && <Badge tone="gold">DEMO</Badge>}
                     {product.featured && <Badge tone="gold">Destacado</Badge>}
                   </div>
                 </Td>
