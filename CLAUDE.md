@@ -65,7 +65,8 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - Commit `e9fa099`: se integraron cuatro fotos provisionales WebP de Unsplash en Nails y Shop, con sus fuentes en `public/landing/unsplash/FUENTES.md`; la animación inicial ahora usa fondo sal marina, texto abismo y control marea.
 - Producción actualizada desde `codex/new-marea` en el deployment `dpl_E3rjLxzk3C195afgvyPAeaBfhBuU` (READY), asociado al commit `e9fa099`; alias `https://marea-rizada.vercel.app/`. Se revisaron Nails y Shop en 1440×900 y 390×844, y la intro en ambos tamaños; su fondo es claro.
 - El build de Preview falló por falta de `DATABASE_URL` en el entorno Preview; el build de Production sí tiene las variables Supabase y completó correctamente. Usar Production cuando se requiera consultar datos reales.
-- Cambio actual: heroes de Nails y Shop unificados en dimensiones y fondos fotográficos; catálogo vacío con productos ficticios de precio no nulo y carrito simulado sin WhatsApp ni cobro. Pendiente de desplegar.
+- Commit `93c54fe`: heroes de Nails y Shop unificados en dimensiones y fondos fotográficos; catálogo vacío con tres productos ficticios de precio no nulo y carrito simulado sin WhatsApp ni cobro. Se comprobó tipado y render en 1440×900 y 390×844.
+- Producción actualizada desde `codex/new-marea` en el deployment `dpl_7wED4H2FHm478icUDsnE61oTsD6f` (READY), asociado al código `93c54fe`; alias `https://marea-rizada.vercel.app/`. Nails y Shop muestran el mismo alto de hero en escritorio y móvil.
 - Pendiente: el usuario debe indicar si los pedidos Shop usan el WhatsApp general, un número específico o Instagram temporalmente; no hay un WhatsApp configurado en producción y el carrito conserva el fallback a Instagram.
 
 ## Mantenimiento obligatorio
