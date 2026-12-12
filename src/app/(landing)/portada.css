@@ -564,7 +564,7 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 .home-section-wave-highlight { fill: none; stroke: rgb(255 255 255 / .88); stroke-width: 5; }
 .home-section-wave-ribbon { fill: none; stroke: rgb(255 255 255 / .64); stroke-width: 3; }
 .home-section-wave-ripples { fill: none; stroke: rgb(255 255 255 / .65); stroke-width: 2; }
-.home-section-wave-bottom-fill { fill: var(--section-wave); opacity: .24; }
+.home-section-wave-bottom-fill { fill: none; }
 .home-section-wave-bottom-line { fill: none; stroke: rgb(255 255 255 / .9); stroke-width: 3; }
 .home-section-wave-bottom-line--soft { stroke: var(--section-wave); stroke-width: 2; opacity: .56; }
 .home-section-wave--shop { --section-wave: var(--mr-espuma-400); }
