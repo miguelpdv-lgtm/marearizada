@@ -35,7 +35,7 @@ export default async function CambiarCitaPage({
       <div className="rf-wrap">
         <header className="rf-change-heading">
           <h1>Cambiar mi cita</h1>
-          <p className="rf-lead">Busca tu reserva o elige un nuevo horario disponible.</p>
+          <p className="rf-lead">Busca tu cita o elige un nuevo horario disponible.</p>
         </header>
 
         {!cita ? (
@@ -46,8 +46,8 @@ export default async function CambiarCitaPage({
               </p>
             )}
             <p className="rf-change-help">
-              Escribe el código que te llegó al reservar (por ejemplo <strong>MR-7K3P</strong>) y el
-              celular con el que reservaste.
+              Escribe el código que recibiste al agendar (por ejemplo <strong>MR-7K3P</strong>) y el
+              celular que usaste.
             </p>
             <BuscarCita codigoInicial={codigo ?? ""} />
           </div>
@@ -57,7 +57,7 @@ export default async function CambiarCitaPage({
 
         <p className="rf-change-return">
           <Link href="/reservar">
-            Reservar una cita nueva
+            Agendar una cita nueva
           </Link>
         </p>
       </div>

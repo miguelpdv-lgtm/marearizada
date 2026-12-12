@@ -49,7 +49,7 @@ export function BuscarCita({ codigoInicial }: { codigoInicial: string }) {
         />
       </label>
       <label className="rf-field">
-        <span>Celular con el que reservaste</span>
+        <span>Celular con el que agendaste</span>
         <input
           value={celular}
           onChange={(e) => setCelular(e.target.value)}

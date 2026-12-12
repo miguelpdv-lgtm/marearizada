@@ -34,6 +34,7 @@ export function ServiciosPublicos({
 
   return <section className={`home-service-catalog home-service-catalog--${agenda.toLowerCase()}`}>
     <div className="home-wrap">
+      <p className="home-subtitle">{agenda === "NAILS" ? "Cuidado, color y detalle" : "Un plan para tu patrón"}</p>
       <h1>{titulo}</h1>
       <p className="home-service-catalog-intro">{descripcion}</p>
       {grupos.length ? grupos.map((grupo) => <section className="home-service-group" key={grupo.slug} aria-labelledby={`grupo-${grupo.slug}`}>
@@ -59,7 +60,7 @@ export function ServiciosPublicos({
                   </p>
                   <div className="home-public-service-actions">
                     <Link className="home-public-service-detail" href={detalle}>Ver servicio <IconFlecha className="home-button-icon" /></Link>
-                    <Link className="home-public-service-book" href={rutaReserva(servicio)} aria-label={`Reservar ${servicio.name}`}><IconReservas className="home-button-icon" /> Reservar</Link>
+                    <Link className="home-public-service-book" href={rutaReserva(servicio)} aria-label={`Agendar ${servicio.name}`}><IconReservas className="home-button-icon" /> Agendar</Link>
                   </div>
                 </div>
               </article>
@@ -109,8 +110,8 @@ export function ServicioDetallePublico({
           {resumen && <p className="home-service-detail-description">{resumen}</p>}
           {servicio.idealFor && <div className="home-service-detail-note"><h2>Ideal para</h2><p>{servicio.idealFor}</p></div>}
           {incluye.length > 0 && <div className="home-service-detail-note"><h2>El servicio incluye</h2><ul>{incluye.map((item) => <li key={item}>{item}</li>)}</ul></div>}
-          <Link className="home-button home-button--foam" href={rutaReserva(servicio)}><IconReservas className="home-button-icon" />Reservar este servicio</Link>
-          <p className="home-service-detail-footnote">Al reservar podrás elegir profesional, fecha y hora disponibles.</p>
+          <Link className="home-button home-button--foam" href={rutaReserva(servicio)}><IconReservas className="home-button-icon" />Agendar este servicio</Link>
+          <p className="home-service-detail-footnote">Al agendar podrás elegir profesional, fecha y hora disponibles.</p>
         </div>
       </div>
     </section>

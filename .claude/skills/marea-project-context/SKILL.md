@@ -35,3 +35,9 @@ Usa esta skill en el repo Marea Rizada antes de cambiar la web y al terminar cad
 ## Regla de diseño para este producto
 
 En las rutas de la landing, hereda el estilo vigente de `src/app/(landing)/page.tsx`, `portada.css`, `BrandShell.tsx` y `public/design-system/`. Las páginas Nails y Shop comparten la navbar, footer, botones rectangulares, tipografía, paleta clara y olas de la nueva landing. No reintroduzcas el tema de la plataforma anterior. Salón de rizos sigue siendo la portada y jerarquía principal.
+
+## Lenguaje de agendamiento
+
+- En todo copy visible al público (botones, encabezados, ayudas, errores, textos alternativos y metadatos), usa «Agendar» / «agendar» para concertar una cita; no uses «Reservar» / «reservar» como acción o CTA.
+- Conserva la ruta técnica `/reservar`, los nombres de funciones/variables, estados de pago y el modelo de datos. La regla es de lenguaje de producto, no una migración técnica.
+- Antes de cerrar cambios de contenido, busca menciones visibles de «reservar» en las rutas públicas, revisa también etiquetas accesibles y texto CSS generado por `content`, y confirma la convención en `CLAUDE.md`.

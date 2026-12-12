@@ -19,7 +19,7 @@ export default async function NailsServiciosPage() {
       servicios={servicios}
       agenda="NAILS"
       titulo="Servicios de Nails"
-      descripcion="Manos, pies y cuidado personal con opciones que puedes explorar y reservar desde aquí."
+      descripcion="Manos, pies y cuidado personal con opciones que puedes explorar y agendar desde aquí."
     />
   </BrandShell>;
 }

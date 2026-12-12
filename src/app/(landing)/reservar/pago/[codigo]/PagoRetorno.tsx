@@ -48,14 +48,14 @@ export function PagoRetorno({
           </>
         ) : (
           <>
-            <h1>{vencida ? "Se acabó el tiempo para pagar" : "Esta reserva ya no está activa"}</h1>
+            <h1>{vencida ? "Se acabó el tiempo para pagar" : "Esta cita ya no está activa"}</h1>
             <p className="rf-lead" style={{ marginTop: 12 }}>
               {vencida
                 ? "El cupo se liberó porque el pago no se completó a tiempo. Si alcanzaste a pagar, escríbenos y lo resolvemos."
-                : "Si crees que es un error, escríbenos con tu código de reserva."}
+                : "Si crees que es un error, escríbenos con tu código de cita."}
             </p>
             <a className="rf-btn" style={{ marginTop: 24 }} href="/reservar">
-              Reservar de nuevo
+              Agendar otra cita
             </a>
           </>
         )}

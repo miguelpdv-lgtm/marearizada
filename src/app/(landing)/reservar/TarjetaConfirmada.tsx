@@ -72,7 +72,7 @@ export function TarjetaConfirmada({ resumen, onOtra }: { resumen: ResumenCita; o
           {resumen.whatsapp && (
             <a
               className="rf-btn rf-btn--outline"
-              href={whatsappLink(resumen.whatsapp, `¡Hola Marea Rizada! Acabo de reservar con el código ${resumen.codigo}.`)}
+              href={whatsappLink(resumen.whatsapp, `¡Hola Marea Rizada! Acabo de agendar mi cita con el código ${resumen.codigo}.`)}
               target="_blank"
               rel="noopener noreferrer"
             >

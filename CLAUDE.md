@@ -19,16 +19,16 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 | Ruta | Propósito | Implementación |
 | --- | --- | --- |
 | `/` | Landing principal del salón de rizos: hero, cuatro servicios activos destacados de Supabase, método, familia Marea, preguntas y cierre. | `src/app/(landing)/page.tsx` |
-| `/servicios` | Catálogo público de los servicios reservables de rizos. | `src/app/(landing)/servicios/` |
-| `/servicios/[slug]` | Página individual indexable para cada servicio activo de la agenda `SALON`; el CTA preselecciona el servicio al reservar. | `src/app/(landing)/servicios/[slug]/` |
-| `/nails` | Página propia de Nails: hero fotográfico de fondo, servicios/precios activos de la agenda `NAILS`, enlaces a detalle, reserva e Instagram. | `src/app/(landing)/nails/page.tsx` |
-| `/nails/servicios` | Catálogo público de los servicios reservables de Nails y sus categorías. | `src/app/(landing)/nails/servicios/` |
-| `/nails/servicios/[slug]` | Página individual indexable para cada servicio activo de Nails; el CTA preselecciona el servicio al reservar. | `src/app/(landing)/nails/servicios/[slug]/` |
+| `/servicios` | Catálogo público de los servicios de rizos disponibles para agendar. | `src/app/(landing)/servicios/` |
+| `/servicios/[slug]` | Página individual indexable para cada servicio activo de la agenda `SALON`; el CTA preselecciona el servicio al agendar. | `src/app/(landing)/servicios/[slug]/` |
+| `/nails` | Página propia de Nails: hero fotográfico de fondo, servicios/precios activos de la agenda `NAILS`, enlaces a detalle, agendamiento e Instagram. | `src/app/(landing)/nails/page.tsx` |
+| `/nails/servicios` | Catálogo público de los servicios disponibles para agendar en Nails y sus categorías. | `src/app/(landing)/nails/servicios/` |
+| `/nails/servicios/[slug]` | Página individual indexable para cada servicio activo de Nails; el CTA preselecciona el servicio al agendar. | `src/app/(landing)/nails/servicios/[slug]/` |
 | `/shop` | Tienda dinámica conectada a Supabase: usa productos activos reales; si no los hay, carga registros de prueba de la base y simula el pedido localmente. | `src/app/(landing)/shop/page.tsx`, `ShopCatalogo.tsx` |
-| `/reservar` | Flujo de reservas existente, ya dentro del shell nuevo; recibe `?servicio=<id>` para pasar directamente al paso de profesionales con el servicio seleccionado. Cambios de cita, abono y retorno comparten la navbar sticky. | `src/app/(landing)/reservar/` |
+| `/reservar` | Flujo de agendamiento existente, ya dentro del shell nuevo; recibe `?servicio=<id>` para pasar directamente al paso de profesionales con el servicio seleccionado. Cambios de cita, abono y retorno comparten la navbar sticky. | `src/app/(landing)/reservar/` |
 | `/admin` | Panel existente, con agenda, servicios, inventario, clientes y ventas. | `src/app/admin/` |
 
-`src/app/(landing)/BrandShell.tsx` comparte navbar sticky, footer y olas con las páginas públicas de la nueva web. `src/app/(landing)/portada.css` importa el sistema del sitio y define la identidad visual compartida. Landing, Nails, Shop, catálogos/detalles y todas las pantallas de reserva viven en `(landing)` para mantener esa navegación y no heredar el encabezado/pie anteriores de `(site)`.
+`src/app/(landing)/BrandShell.tsx` comparte navbar sticky, footer y olas con las páginas públicas de la nueva web. `src/app/(landing)/portada.css` importa el sistema del sitio y define la identidad visual compartida. Landing, Nails, Shop, catálogos/detalles y todas las pantallas de agendamiento viven en `(landing)` para mantener esa navegación y no heredar el encabezado/pie anteriores de `(site)`.
 
 ## Servicios, agenda e indexación
 
@@ -44,11 +44,13 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - Fuente de verdad: `public/design-system/` (`tokens.css`, `components.css`, `motion.css`, `tide.js`) y la landing nueva.
 - Paleta sal marina `#F2F8F7`, abismo `#0F3236`, espuma `#9EE5E7`, marea `#1C6F75`, concha `#CDAA9C` y arcilla `#9A5B49`. Shantell Sans para títulos, Figtree para lectura y Martian Mono para etiquetas/datos.
 - Mantener la navbar clara y uniforme, botones rectangulares, curvas de ola exportadas desde Figma, superficies claras y contraste legible. No aplicar el tema oscuro de la plataforma ni volver a componentes visuales antiguos.
-- En el hero de `/`: conservar la foto de la fachada, reserva y compra; las olas SVG restauradas usan 196 px en escritorio/mediano y 146 px en móvil, ocupando más altura hacia abajo. La intro de logo solo aparece en la portada, una vez por pestaña y respeta `prefers-reduced-motion`.
+- En todo el texto visible al público (botones, títulos, mensajes, etiquetas, ayudas y metadatos), usar «Agendar» / «agendar» para la acción de concertar una cita. No usar «Reservar» / «reservar» en el copy; la ruta técnica `/reservar`, nombres internos y modelo de datos permanecen estables.
+- Catálogos y páginas de Nails y Shop incorporan fondos suaves y motivos de ondas/agua de la marca, con acento cálido en Nails, sin oscurecer las superficies ni reproducir el isotipo como decoración.
+- En el hero de `/`: conservar la foto de la fachada, agendamiento y compra; las olas SVG restauradas usan 196 px en escritorio/mediano y 146 px en móvil, ocupando más altura hacia abajo. La intro de logo solo aparece en la portada, una vez por pestaña y respeta `prefers-reduced-motion`.
 - El footer usa las mismas curvas del hero en tonos de agua invertidos; el método conserva las olas animadas de los indicadores.
 - Servicios y Familia Marea son carruseles en responsive; se muestran cuatro servicios. El comparador antes/después queda bajo el título del método en móvil; la franja de patrones centra cada familia.
 - En Familia Marea, la acción de la card es interna: Salón → `#servicios`, Nails → `/nails`, Shop → `/shop`. Instagram es un botón separado.
-- Hero principal: «Reservar cita» y «Comprar productos».
+- Hero principal: «Agendar cita» y «Comprar productos».
 - En móvil, las dos acciones del hero principal permanecen lado a lado; los CTA principales usan iconos SVG pequeños de la guía de iconografía.
 
 ## Estado de Nails y Shop
@@ -67,6 +69,7 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 
 ## Trabajo reciente y despliegue
 
+- Cambio actual en `codex/new-marea`, aún local y sin despliegue: Nails, Shop y los catálogos/detalles de servicios reciben fondos claros con motivos concéntricos inspirados en las olas; Nails usa además un matiz concha/arcilla. Los CTA y mensajes públicos del flujo usan «Agendar»; la ruta técnica `/reservar` y los identificadores internos siguen estables.
 - La nueva landing se generó desde el prototipo Figma en `codex/new-marea`.
 - Cambio de contexto actual (rama `codex/new-marea`): servicios de portada y Nails leídos desde Supabase; catálogo y páginas individuales indexables de rizos y Nails; agenda reubicada al shell nuevo con navbar sticky en sus pantallas y enlaces de landing al flujo existente.
 - Commit `a2def31`: navbar uniforme, enlace «Ver todos» y centrado de patrones.

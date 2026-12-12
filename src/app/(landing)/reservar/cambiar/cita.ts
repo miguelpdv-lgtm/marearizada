@@ -42,11 +42,11 @@ export function motivoNoCambiable(
     return "Este servicio se agenda directamente con el salón. Escríbenos por WhatsApp y buscamos otra fecha.";
   }
   if (cita.status === "POR_PAGAR") {
-    return "Esta reserva todavía espera el pago del abono. Termina el pago desde el enlace de la reserva, o reserva de nuevo.";
+    return "Esta cita todavía espera el pago del abono. Termina el pago desde el enlace que recibiste o agenda de nuevo.";
   }
-  if (cita.status === "CANCELADA") return "Esta cita está cancelada. Reserva una nueva desde la página de reservas.";
+  if (cita.status === "CANCELADA") return "Esta cita está cancelada. Agenda una nueva desde la página de citas.";
   if (cita.status === "ATENDIDA" || cita.status === "NO_ASISTIO" || cita.sale) {
-    return "Esta cita ya pasó. Si quieres volver, reserva una nueva.";
+    return "Esta cita ya pasó. Si quieres volver, agenda una nueva.";
   }
   if (cita.startsAt.getTime() < Date.now() + minHorasAntes * 3600_000) {
     return `Falta muy poco para tu cita: los cambios se hacen con al menos ${minHorasAntes} horas de antelación. Escríbenos por WhatsApp y te ayudamos.`;

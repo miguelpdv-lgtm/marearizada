@@ -149,7 +149,7 @@ export async function crearReserva(
   if (!permiso.ok) {
     return {
       ok: false,
-      error: `Ya hiciste varias reservas seguidas. Espera ${esperaLegible(permiso.segundos)} o escríbenos por WhatsApp.`,
+      error: `Has intentado agendar varias citas seguidas. Espera ${esperaLegible(permiso.segundos)} o escríbenos por WhatsApp.`,
     };
   }
 
@@ -157,7 +157,7 @@ export async function crearReserva(
 
   // Sin pasarela no se puede cobrar el abono, y sin abono no hay reserva.
   if (!pasarelaActiva()) {
-    return { ok: false, error: "La reserva en línea abre muy pronto. Mientras tanto, escríbenos por WhatsApp." };
+    return { ok: false, error: "El agendamiento en línea estará disponible pronto. Mientras tanto, escríbenos por WhatsApp." };
   }
   // Las reservas que no se pagaron a tiempo sueltan su cupo (y su cupón).
   await liberarVencidas();
@@ -279,9 +279,9 @@ export type EstadoReserva =
 
 /** Cómo va la reserva: para la pantalla del pago y la de retorno. */
 export async function estadoReserva(codigo: string, token: string): Promise<EstadoReserva> {
-  if (!tokenValido(codigo, token)) return { ok: false, error: "No encontramos esa reserva." };
+  if (!tokenValido(codigo, token)) return { ok: false, error: "No encontramos esa cita." };
   const r = await resumenCita(codigo);
-  if (!r) return { ok: false, error: "No encontramos esa reserva." };
+  if (!r) return { ok: false, error: "No encontramos esa cita." };
   return { ok: true, resumen: r.resumen, pago: r.pago, vencida: r.vencida };
 }
 
@@ -298,12 +298,12 @@ export async function iniciarPago(
   token: string,
   modo: "ABONO" | "TOTAL",
 ): Promise<ResultadoInicioPago> {
-  if (!tokenValido(codigo, token)) return { ok: false, error: "No encontramos esa reserva." };
+  if (!tokenValido(codigo, token)) return { ok: false, error: "No encontramos esa cita." };
   const r = await resumenCita(codigo);
-  if (!r) return { ok: false, error: "No encontramos esa reserva." };
+  if (!r) return { ok: false, error: "No encontramos esa cita." };
   const { cita, pago } = r;
   if (cita.status !== "POR_PAGAR" || !pago || !cita.holdUntil) {
-    return { ok: false, error: "Esta reserva ya no está esperando un pago." };
+    return { ok: false, error: "Esta cita ya no está esperando un pago." };
   }
   // Con menos de un minuto no alcanza a pagar: mejor que elija otra vez.
   if (cita.holdUntil.getTime() - Date.now() < 60_000) {

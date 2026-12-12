@@ -12,7 +12,7 @@ import { ReservaFlow } from "./ReservaFlow";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Reserva tu cita",
+  title: "Agenda tu cita",
   description:
     "Agenda tu cita en Marea Rizada: elige el servicio, la profesional, el día y la hora.",
   alternates: { canonical: "/reservar" },
@@ -93,7 +93,7 @@ export default async function ReservarPage({
       <section className="rf-paused">
         <div className="home-wrap">
           <h1>
-            {sinPasarela ? "La reserva en línea abre muy pronto" : "La reserva en línea está en pausa"}
+            {sinPasarela ? "El agendamiento en línea estará disponible pronto" : "El agendamiento en línea está en pausa"}
           </h1>
           <p>Escríbenos y te ayudamos a agendar tu visita.</p>
           <div className="rf-paused-actions">

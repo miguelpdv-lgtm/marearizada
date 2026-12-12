@@ -78,7 +78,7 @@ export default async function Portada() {
             {enlaces.map(([nombre, url]) => <a key={url} href={url}>{nombre}</a>)}
           </nav>
           <div className="home-nav-actions">
-            <Link className="home-button home-button--outline" href="/reservar"><IconReservas className="home-button-icon" />Reservar cita</Link>
+            <Link className="home-button home-button--outline" href="/reservar"><IconReservas className="home-button-icon" />Agendar cita</Link>
             <MenuMovil enlaces={enlaces} />
           </div>
         </div>
@@ -91,7 +91,7 @@ export default async function Portada() {
             <h1 id="titulo">Tu pelo.<br />Tus rizos.</h1>
             <p>Salón de ondas, rizos y crespos. Diagnóstico y cuidado del 2A al 4C.</p>
             <div className="home-hero-actions">
-              <Link className="home-button home-button--foam" href="/reservar"><IconReservas className="home-button-icon" />Reservar cita</Link>
+              <Link className="home-button home-button--foam" href="/reservar"><IconReservas className="home-button-icon" />Agendar cita</Link>
               <Link className="home-button home-button--shop" href="/shop"><IconCarrito className="home-button-icon" />Comprar productos</Link>
             </div>
           </div>
@@ -147,7 +147,7 @@ export default async function Portada() {
                   </li>
                 ))}
               </ol>
-              <Link className="home-button home-button--outline" href="/reservar"><IconReservas className="home-button-icon" />Reservar cita</Link>
+              <Link className="home-button home-button--outline" href="/reservar"><IconReservas className="home-button-icon" />Agendar cita</Link>
             </div>
           </div>
         </section>

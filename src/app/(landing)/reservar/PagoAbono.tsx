@@ -188,7 +188,7 @@ export function PagoAbono({
       <p className="rf-fine" style={{ marginTop: 14 }}>
         Pagas con tarjeta, PSE o Nequi en la pasarela segura. Para cancelar después, escríbenos.{" "}
         <button type="button" className="rf-link" onClick={onVolver}>
-          Cambiar algo de la reserva
+          Cambiar algo de la cita
         </button>
       </p>
     </>
