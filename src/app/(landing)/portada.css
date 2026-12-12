@@ -54,7 +54,7 @@
 .marea-home .home-button--foam:hover { background: var(--mr-espuma-100); }
 .home-mobile-menu { display: none; }
 
-.home-hero { position: relative; isolation: isolate; overflow: hidden; min-height: var(--home-hero-height); background: var(--mr-abismo); color: white; }
+.home-hero { position: relative; isolation: isolate; overflow: hidden; min-height: calc(var(--home-hero-height) + 36px); background: var(--mr-abismo); color: white; }
 .home-facade { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
 .home-hero::before { position: absolute; inset: 0; z-index: -1; content: ""; background: linear-gradient(90deg,#0f3236 0%,rgb(15 50 54 / .96) 20%,rgb(15 50 54 / .86) 37%,rgb(15 50 54 / .64) 49%,rgb(15 50 54 / .18) 60%,transparent 77%); }
 .home-hero-content { padding-top: var(--home-hero-top); padding-bottom: 170px; position: relative; z-index: 1; }
@@ -66,8 +66,8 @@
   overflow: hidden;
   pointer-events: none;
 }
-.home-waves--portada { position: absolute; inset: auto 0 0; height: 160px; }
-.home-waves--pie { height: 150px; }
+.home-waves--portada { position: absolute; inset: auto 0 0; height: 196px; }
+.home-waves--pie { height: 186px; }
 .home-wave {
   --agua: var(--agua-escritorio);
   --espuma: var(--espuma-escritorio);
@@ -205,7 +205,7 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-hero::before { background: linear-gradient(90deg,#0f3236 0%,rgb(15 50 54 / .95) 25%,rgb(15 50 54 / .78) 43%,rgb(15 50 54 / .49) 54%,rgb(15 50 54 / .04) 72%,transparent 87%); }
   .home-hero p { max-width: 315px; margin-block: 19px 19px; min-height: 84px; }
   .home-hero-content { padding-bottom: 160px; }
-  .home-waves--portada { height: 160px; }
+  .home-waves--portada { height: 196px; }
   .home-waves--portada .home-wave:first-child { --crest: 10%; }
   .home-services-hint { display: block; margin-top: 8px !important; }
   .marea-home .home-service-grid, .marea-home .home-family-grid {
@@ -274,8 +274,8 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-hero p { max-width: none; margin-block: 8px 24px; min-height: 0; font-size: 16px; line-height: 24px; }
   .home-hero-content { padding-bottom: 128px; }
   .home-hero .home-button { width: 100%; }
-  .home-waves--portada { height: 110px; }
-  .home-waves--pie { height: 120px; }
+  .home-waves--portada { height: 146px; }
+  .home-waves--pie { height: 156px; }
   .home-wave { --agua: var(--agua-movil); --espuma: var(--espuma-movil); inset-inline: -14.36%; height: 125%; }
   .home-wave:nth-child(1) { --crest: 3.5%; --foam-height: 21.9%; }
   .home-waves--portada .home-wave:first-child { --crest: 8%; }
