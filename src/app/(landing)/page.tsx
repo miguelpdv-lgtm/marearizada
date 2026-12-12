@@ -99,7 +99,10 @@ export default function Portada() {
 
         <section className="home-services" id="servicios" aria-labelledby="servicios-titulo">
           <div className="home-wrap">
-            <h2 id="servicios-titulo">Servicios para tus rizos</h2>
+            <div className="home-services-heading">
+              <h2 id="servicios-titulo">Servicios para tus rizos</h2>
+              <Link className="home-services-all" href="/reservar">Ver todos</Link>
+            </div>
             <p className="home-services-hint">Desliza para explorar los cuatro servicios.</p>
             <ul className="home-service-grid" id="servicios-carrusel">
               {servicios.map(([nombre, descripcion, foto]) => (

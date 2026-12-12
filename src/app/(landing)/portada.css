@@ -43,7 +43,7 @@
 .home-mark--familia { --mark-expand: 1.0466; }
 .home-mark > span { position: relative; display: block; width: 94%; height: 94%; border-radius: 50%; overflow: hidden; }
 .home-mark img { position: absolute; width: calc(var(--mark-size) * var(--mark-expand)); max-width: none; height: var(--mark-size); top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.home-navlinks { position: absolute; left: 50%; transform: translateX(-50%); width: 530px; display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; padding: 1px 12px; border-radius: 999px; background: var(--mr-espuma-50); color: var(--mr-abismo); }
+.home-navlinks { position: absolute; left: 50%; transform: translateX(-50%); width: 530px; display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; padding: 1px 12px; border-radius: 999px; background: var(--mr-sal); color: var(--mr-abismo); }
 .home-navlinks a { min-height: 44px; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
 .home-navlinks a:hover, .home-mobile-menu nav a:hover { color: var(--mr-marea); text-decoration: underline; text-underline-offset: 4px; }
 .home-nav-actions { display: flex; gap: 8px; align-items: center; }
@@ -66,8 +66,8 @@
   overflow: hidden;
   pointer-events: none;
 }
-.home-waves--portada { position: absolute; inset: auto 0 0; height: 205px; }
-.home-waves--pie { height: 218px; }
+.home-waves--portada { position: absolute; inset: auto 0 0; height: 160px; }
+.home-waves--pie { height: 150px; }
 .home-wave {
   --agua: var(--agua-escritorio);
   --espuma: var(--espuma-escritorio);
@@ -113,6 +113,9 @@
 html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 
 .home-services { padding-block: 64px; }
+.home-services-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+.home-services-all { flex: none; color: var(--mr-marea) !important; font-weight: 700; text-decoration: underline !important; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.home-services-all:hover { text-decoration-thickness: 2px; }
 .home-services-hint { display: none; color: var(--fg-muted); }
 .marea-home .home-service-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin-top: 32px; }
 .home-service { min-height: 378px; display: flex; flex-direction: column; overflow: hidden; background: white; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
@@ -145,7 +148,7 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 .home-patterns { background: var(--home-band); color: var(--mr-espuma); }
 .marea-home .home-patterns ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); min-height: 75px; align-items: center; gap: 27px; }
 .home-patterns .home-wrap { margin-inline: auto; }
-.home-patterns li { display: flex; align-items: center; gap: 18px; font: 500 11px/16px var(--font-mono); }
+.home-patterns li { display: flex; align-items: center; justify-content: center; gap: 18px; font: 500 11px/16px var(--font-mono); }
 .home-pattern-narrow { display: none; }
 
 .home-family { padding-block: 64px; }
@@ -202,7 +205,7 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-hero::before { background: linear-gradient(90deg,#0f3236 0%,rgb(15 50 54 / .95) 25%,rgb(15 50 54 / .78) 43%,rgb(15 50 54 / .49) 54%,rgb(15 50 54 / .04) 72%,transparent 87%); }
   .home-hero p { max-width: 315px; margin-block: 19px 19px; min-height: 84px; }
   .home-hero-content { padding-bottom: 160px; }
-  .home-waves--portada { height: 178px; }
+  .home-waves--portada { height: 160px; }
   .home-waves--portada .home-wave:first-child { --crest: 10%; }
   .home-services-hint { display: block; margin-top: 8px !important; }
   .marea-home .home-service-grid, .marea-home .home-family-grid {
@@ -261,7 +264,7 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-nav-actions .home-button { min-width: 111px; padding-inline: 10px; font-size: 0; }
   .home-nav-actions .home-button::after { content: "Reservar"; font-size: 15px; }
   .home-mobile-menu { display: block; }
-  .home-mobile-menu button { position: relative; z-index: 3; min-width: 52px; min-height: 44px; border-radius: 3px; font-weight: 700; background: var(--mr-espuma-50); color: var(--mr-abismo); cursor: pointer; }
+  .home-mobile-menu button { position: relative; z-index: 3; min-width: 52px; min-height: 44px; border-radius: 3px; font-weight: 700; background: var(--mr-sal); color: var(--mr-abismo); cursor: pointer; }
   .home-menu-backdrop { position: fixed; inset: 64px 0 0; background: rgb(15 51 54 / .2); }
   .home-mobile-menu nav { position: absolute; inset: 67px 0 auto; padding: 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--mr-sal); }
   .home-mobile-menu nav a { display: flex; align-items: center; min-height: 44px; color: var(--mr-abismo); font-weight: 700; }
@@ -271,15 +274,17 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-hero p { max-width: none; margin-block: 8px 24px; min-height: 0; font-size: 16px; line-height: 24px; }
   .home-hero-content { padding-bottom: 128px; }
   .home-hero .home-button { width: 100%; }
-  .home-waves--portada { height: 134px; }
-  .home-waves--pie { height: 180px; }
+  .home-waves--portada { height: 110px; }
+  .home-waves--pie { height: 120px; }
   .home-wave { --agua: var(--agua-movil); --espuma: var(--espuma-movil); inset-inline: -14.36%; height: 125%; }
   .home-wave:nth-child(1) { --crest: 3.5%; --foam-height: 21.9%; }
   .home-waves--portada .home-wave:first-child { --crest: 8%; }
   .home-wave:nth-child(2) { --crest: 11.2%; --foam-height: 21.2%; }
   .home-wave:nth-child(3) { --crest: 25.9%; --foam-height: 13.9%; }
   .home-services { padding-block: 32px 48px; }
-  .home-services h2 { max-width: 300px; }
+  .home-services-heading { align-items: center; gap: 12px; }
+  .home-services-heading h2 { max-width: 280px; }
+  .home-services-all { font-size: 14px; }
   .home-service-grid li { flex-basis: min(268px, 78vw); }
   .home-services .home-carousel-dots { display: none; }
   .home-method { padding-block: 48px; }
