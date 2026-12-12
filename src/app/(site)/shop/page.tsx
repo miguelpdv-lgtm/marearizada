@@ -1,27 +1,26 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-
-import { getAllProducts } from "@/lib/site";
-import { formatCOP } from "@/lib/format";
+import { prisma } from "@/lib/db";
+import { getAllProducts, getSettings } from "@/lib/site";
+import { ShopCatalogo } from "./ShopCatalogo";
 
 export const metadata: Metadata = {
   title: "Shop | Marea Rizada",
   description: "Productos para cuidar y definir tus rizos en casa.",
 };
 
-const muestras = [
-  { name: "Crema de peinar · muestra", description: "Producto de prueba para revisar el catálogo.", price: 0, size: "300 ml", crop: "20% center" },
-  { name: "Gel definidor · muestra", description: "Producto de prueba para revisar el catálogo.", price: 0, size: "250 ml", crop: "50% center" },
-  { name: "Mascarilla hidratante · muestra", description: "Producto de prueba para revisar el catálogo.", price: 0, size: "350 ml", crop: "80% center" },
-];
-
 export default async function ShopPage() {
   let liveProducts: Awaited<ReturnType<typeof getAllProducts>> = [];
+  let whatsapp = "";
   try {
     liveProducts = await getAllProducts();
   } catch {
     // El catálogo visual también se puede revisar mientras se configura la tienda.
   }
+  try {
+    const settings = await getSettings();
+    const branch = await prisma.branch.findFirst({ where: { active: true }, orderBy: { order: "asc" }, select: { whatsapp: true } });
+    whatsapp = branch?.whatsapp || settings.get("contact.whatsapp") || "";
+  } catch { /* Conexión pendiente. */ }
 
   return (
     <div className="bg-[#f3f8f7] text-[#20302e]">
@@ -41,28 +40,7 @@ export default async function ShopPage() {
           <p className="max-w-sm text-sm text-[#52625f]">Estamos preparando la compra en línea. Por ahora, consulta disponibilidad con el equipo.</p>
         </div>
 
-        {liveProducts.length > 0 && (
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {liveProducts.map((product) => (
-              <li className="overflow-hidden rounded-2xl border border-[#d6e4e1] bg-white" key={product.id}>
-                {product.imageUrl ? <img className="h-64 w-full object-cover" src={product.imageUrl} alt={product.name} /> : <div className="h-64 bg-[#e3f2ef]" aria-hidden="true" />}
-                <div className="p-5"><p className="text-xs uppercase tracking-widest text-[#ae6951]">{product.category?.name ?? "Cuidado capilar"}</p><h3 className="mt-2 font-display text-2xl font-bold">{product.name}</h3><p className="mt-2 line-clamp-3 text-sm text-[#52625f]">{product.description}</p><p className="mt-4 font-semibold text-[#176a6f]">{formatCOP(product.price)}{product.size ? ` · ${product.size}` : ""}</p></div>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="mt-10 border-t border-[#d6e4e1] pt-8">
-          <p className="font-mono text-xs uppercase tracking-widest text-[#ae6951]">Muestras de diseño · no disponibles para compra</p>
-          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {muestras.map((producto) => (
-              <li className="overflow-hidden rounded-2xl border border-dashed border-[#94c9c5] bg-white" key={producto.name}>
-                <div className="relative h-56 overflow-hidden bg-[#e3f2ef]"><img className="h-full w-full object-cover" style={{ objectPosition: producto.crop }} src="/landing/figma/shop.png" alt="Imagen de referencia para la tarjeta de muestra" /><span className="absolute left-3 top-3 bg-white/95 px-3 py-1 text-xs font-semibold text-[#176a6f]">Muestra</span></div>
-                <div className="p-5"><h3 className="font-display text-xl font-bold">{producto.name}</h3><p className="mt-2 text-sm text-[#52625f]">{producto.description}</p><p className="mt-4 font-semibold text-[#176a6f]">{producto.size} · precio por definir</p></div>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ShopCatalogo productos={liveProducts.map((p) => ({ id: p.id, name: p.name, description: p.description, price: p.price, imageUrl: p.imageUrl, size: p.size, category: p.category?.name ?? null, stock: p.stock }))} whatsapp={whatsapp} />
       </section>
 
       <section className="bg-[#dff4f2] px-6 py-14 text-center">
