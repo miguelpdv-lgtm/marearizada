@@ -31,7 +31,7 @@ export default async function ShopPage() {
           <p>Productos que usamos en el salón, elegidos para acompañar tus ondas, rizos y crespos.</p>
           <div className="home-hero-actions"><a className="home-button home-button--foam" href="#catalogo"><IconCarrito className="home-button-icon" />Ver productos</a><a className="home-family-instagram" href="https://instagram.com/marearizada_shop" target="_blank" rel="noopener noreferrer"><IconInstagram className="home-button-icon" />Instagram de Shop <IconFlecha className="home-button-icon" /></a></div>
         </div>
-        <figure><img src="/landing/figma/shop.png" alt="Selección de productos y herramientas para cuidar los rizos" fetchPriority="high" /><figcaption>La rutina Marea, también en casa</figcaption></figure>
+        <figure><img src="/landing/unsplash/shop-hero.webp" alt="Retrato de una mujer con rizos naturales" fetchPriority="high" /><figcaption>Una rutina pensada alrededor de tus rizos</figcaption></figure>
       </div>
     </section>
 
@@ -41,6 +41,6 @@ export default async function ShopPage() {
       <ShopCatalogo productos={liveProducts.map((p) => ({ id: p.id, name: p.name, description: p.description, price: p.price, imageUrl: p.imageUrl, size: p.size, category: p.category?.name ?? null, stock: p.stock }))} whatsapp={whatsapp} />
     </div></section>
 
-    <section className="home-shop-closer"><div className="home-wrap"><h2>¿No sabes por dónde empezar?</h2><p>En el salón te ayudamos a elegir una rutina para tu patrón.</p><a className="home-button home-button--foam" href="https://instagram.com/marea.rizada" target="_blank" rel="noopener noreferrer"><IconInstagram className="home-button-icon" />Pregunta al equipo <IconFlecha className="home-button-icon" /></a></div></section>
+    <section className="home-shop-closer"><div className="home-wrap home-shop-closer-inner"><img src="/landing/unsplash/shop-curls.webp" alt="Rizos naturales en luz cálida" loading="lazy" /><div><p className="home-subtitle">Cuidado de salón, en casa</p><h2>¿No sabes por dónde empezar?</h2><p>En el salón te ayudamos a elegir una rutina para tu patrón.</p><a className="home-button home-button--foam" href="https://instagram.com/marea.rizada" target="_blank" rel="noopener noreferrer"><IconInstagram className="home-button-icon" />Pregunta al equipo <IconFlecha className="home-button-icon" /></a></div></div></section>
   </BrandShell>;
 }

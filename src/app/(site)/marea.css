@@ -742,7 +742,7 @@ a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness
 
 /* ---- Intro: el logo se dibuja y vuela a la navbar -------------------- */
 html.mr-intro-pending::before {
-  content: ""; position: fixed; inset: 0; z-index: 99; background: var(--mr-abismo);
+  content: ""; position: fixed; inset: 0; z-index: 99; background: var(--mr-sal);
   animation: mr-intro-failsafe 0s 3s forwards; /* si el JS falla, la página aparece igual */
 }
 @keyframes mr-intro-failsafe { to { visibility: hidden; } }
@@ -751,13 +751,13 @@ html.mr-intro-running .lp-brand svg { visibility: hidden; }
 html.mr-intro-running .mr-rise { animation-play-state: paused; }
 
 .mr-intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; cursor: pointer; }
-.mr-intro__bg { position: absolute; inset: 0; background: var(--mr-abismo); }
+.mr-intro__bg { position: absolute; inset: 0; background: var(--mr-sal); }
 .mr-intro__stage { position: relative; display: flex; align-items: center; gap: clamp(14px, 3vw, 28px); padding: 16px; }
 .mr-intro__mark { width: clamp(120px, 26vw, 220px); height: auto; flex: none; transform-origin: 0 0; overflow: visible; }
-.mr-intro__word { font-family: var(--font-display); font-weight: 700; color: var(--mr-perla); line-height: .86; font-size: clamp(2.4rem, 8vw, 5rem); font-variation-settings: "BNCE" 70, "INFM" 80; letter-spacing: .02em; }
+.mr-intro__word { font-family: var(--font-display); font-weight: 700; color: var(--mr-abismo); line-height: .86; font-size: clamp(2.4rem, 8vw, 5rem); font-variation-settings: "BNCE" 70, "INFM" 80; letter-spacing: .02em; }
 .mr-intro__word span { display: block; }
 .mr-intro__word span:first-child { font-size: .62em; font-weight: 500; letter-spacing: .08em; }
-.mr-intro__skip { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); left: 50%; translate: -50% 0; font: 500 var(--fs-xs)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mr-espuma-200); opacity: .7; }
+.mr-intro__skip { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); left: 50%; translate: -50% 0; font: 500 var(--fs-xs)/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mr-marea); opacity: .8; }
 @media (max-width: 520px) { .mr-intro__stage { flex-direction: column; text-align: center; } }
 
 }

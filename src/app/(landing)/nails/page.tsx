@@ -32,7 +32,7 @@ export default async function NailsPage() {
           <p>Manicura y pedicura con la misma calma y cuidado de Marea.</p>
           <div className="home-hero-actions"><Link className="home-button home-button--foam" href={reservarNails}><IconReservas className="home-button-icon" />Ver servicios y reservar</Link><Link className="home-button home-button--outline" href="/">Conocer Marea Rizada <IconFlecha className="home-button-icon" /></Link></div>
         </div>
-        <img src="/landing/figma/nails.png" alt="Manicura de Marea Rizada Nails" fetchPriority="high" />
+        <img src="/landing/unsplash/nails-service.webp" alt="Una especialista realiza una manicura en el salón" fetchPriority="high" />
       </div>
     </section>
 
@@ -44,6 +44,6 @@ export default async function NailsPage() {
       <Link className="home-button home-button--outline home-nails-cta" href={reservarNails}><IconReservas className="home-button-icon" />Reservar en Nails</Link>
     </div></section>
 
-    <section className="home-nails-note"><div className="home-wrap"><img src="/landing/figma/nails.png" alt="Detalle de un servicio de manicura" loading="lazy" /><div><p className="home-subtitle">Marea Rizada Nails</p><h2>Cuidado que se nota, calma que se siente.</h2><a className="home-family-instagram" href="https://instagram.com/marea.rizada_nails" target="_blank" rel="noopener noreferrer"><IconInstagram className="home-button-icon" />Ver trabajos en Instagram <IconFlecha className="home-button-icon" /></a></div></div></section>
+    <section className="home-nails-note"><div className="home-wrap"><img src="/landing/unsplash/nails-detail.webp" alt="Manos con manicura en tonos rosados" loading="lazy" /><div><p className="home-subtitle">Marea Rizada Nails</p><h2>Cuidado que se nota, calma que se siente.</h2><a className="home-family-instagram" href="https://instagram.com/marea.rizada_nails" target="_blank" rel="noopener noreferrer"><IconInstagram className="home-button-icon" />Ver trabajos en Instagram <IconFlecha className="home-button-icon" /></a></div></div></section>
   </BrandShell>;
 }

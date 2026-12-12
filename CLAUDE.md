@@ -42,6 +42,8 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 
 - `/nails` mantiene el lenguaje visual de la landing nueva, con una cabecera fotográfica compacta para dar paso a la carta y reserva. Muestra servicios y precios activos de las categorías Nails; el enlace reserva con un servicio seleccionado. No inventar precios ni servicios reales. Las fotos propias finales y la definición completa de contenido aún pueden llegar después.
 - `/shop` tiene una cabecera editorial compacta y distinta a Nails: adelanta la entrada al catálogo/carrito y conserva una imagen de apoyo. No necesita repetir el hero de portada.
+- Nails y Shop usan ahora fotos provisionales de Unsplash en banners y bloques editoriales; los originales WebP locales, sus autores y enlaces están en `public/landing/unsplash/`. Sustituir sus rutas en `nails/page.tsx` y `shop/page.tsx` cuando lleguen las fotos propias.
+- La animación inicial de la portada utiliza un fondo sal marina, nombre en abismo y control en marea, a juego con la versión clara del sitio.
 - `/shop` debe mantener el mismo shell visual. Los productos reales vienen del catálogo administrado desde `/admin/productos`; las muestras visuales se identifican explícitamente como muestras, no tienen precio comercial ni modifican inventario.
 - El carrito puede preparar una solicitud por WhatsApp con productos, cantidades y subtotal de referencia. Las muestras generan un texto explícito de pedido de prueba.
 - El número de WhatsApp no está configurado en la consulta de producción observada. El usuario aún debe decidir si se usa el WhatsApp general del salón, uno específico de Shop o Instagram temporalmente. No adivinar ni inventar números.
@@ -59,6 +61,7 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - En el cambio actual, los botones de reserva/compra del hero móvil se muestran en una fila. Se incorporan iconos pequeños a CTA de reserva, productos, Instagram y navegación donde apoyan la lectura.
 - Commit `df305a0`: acciones del hero móvil lado a lado, iconos SVG discretos en CTA principales y composiciones propias compactas para Nails (banner fotográfico + carta/reserva) y Shop (cabecera editorial + catálogo).
 - Producción actualizada desde `codex/new-marea` en el deployment `dpl_EtnfdqXsiEa6vQDbGBcxJ3qe7d16` (READY), asociado al commit `df305a0`; alias de producción `https://marea-rizada.vercel.app/`. Se comprobó la navegación y el contenido renderizado de `/`, `/nails` y `/shop`; Nails presenta servicios activos de Supabase y Shop aún no tiene productos activos.
+- En curso: fotos provisionales Unsplash para Nails/Shop y paleta clara para la animación inicial; desplegar y validar al cerrar este cambio.
 - El carrito de muestras se comprobó en producción. Como no hay productos reales activos en el catálogo observado, el catálogo muestra las muestras de diseño; siguen marcadas como prueba y el mensaje WA también las identifica como tales.
 - El build de Preview falló por falta de `DATABASE_URL` en el entorno Preview; el build de Production sí tiene las variables Supabase y completó correctamente. Usar Production cuando se requiera consultar datos reales.
 - No reemplazar ni borrar silenciosamente las muestras hasta que existan productos/fotos reales o el usuario lo pida.
