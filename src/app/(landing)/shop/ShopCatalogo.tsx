@@ -4,31 +4,63 @@ import { useState } from "react";
 import { IconCarrito, IconWhatsApp } from "@/components/ui/icons";
 
 type Producto = { id: string; name: string; description: string; price: number; imageUrl: string | null; size: string | null; category: string | null; stock: number };
+type ItemCarrito = { id: string; name: string; price: number; quantity: number; stock: number };
+
 const cop = (n: number) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n);
-const muestras = [["muestra-crema", "Crema de peinar", "300 ml", "20% center"], ["muestra-gel", "Gel definidor", "250 ml", "50% center"], ["muestra-mascarilla", "Mascarilla hidratante", "350 ml", "80% center"]] as const;
+const productosDePrueba: Producto[] = [
+  { id: "demo-crema-definidora", name: "Crema definidora de rizos", description: "Define y acompaña la forma natural de tus rizos.", price: 48900, imageUrl: null, size: "300 ml", category: "Definición", stock: 12 },
+  { id: "demo-gel-flexible", name: "Gel de fijación flexible", description: "Fijación ligera para una definición con movimiento.", price: 36900, imageUrl: null, size: "250 ml", category: "Definición", stock: 8 },
+  { id: "demo-mascarilla", name: "Mascarilla hidratante", description: "Un tratamiento de cuidado para la rutina semanal.", price: 55900, imageUrl: null, size: "350 ml", category: "Hidratación", stock: 6 },
+];
+
+function ProductMockup({ kind }: { kind: "cream" | "gel" | "mask" }) {
+  return <div className={`home-product-demo-art home-product-demo-art--${kind}`} aria-hidden="true">
+    <span className="home-product-demo-tag">CATÁLOGO DEMO</span>
+    <div className="home-product-demo-pack"><span className="home-product-demo-cap" /><div className="home-product-demo-label"><span className="home-product-demo-wave">〰</span><strong>CUIDADO<br />RIZADO</strong><small>PRODUCTO DE PRUEBA</small></div></div>
+    <span className="home-product-demo-size">FORMATO {kind === "cream" ? "300 ML" : kind === "gel" ? "250 ML" : "350 ML"}</span>
+  </div>;
+}
 
 export function ShopCatalogo({ productos, whatsapp }: { productos: Producto[]; whatsapp: string }) {
-  const [items, setItems] = useState<{ id: string; name: string; price: number; quantity: number; stock: number; demo: boolean }[]>([]);
+  const demoMode = productos.length === 0;
+  const catalogo = demoMode ? productosDePrueba : productos;
+  const [items, setItems] = useState<ItemCarrito[]>([]);
+  const [pedidoSimulado, setPedidoSimulado] = useState(false);
   const subtotal = items.reduce((n, item) => n + item.price * item.quantity, 0);
-  const esPrueba = items.some((i) => i.demo);
-  const texto = [esPrueba ? "PEDIDO DE PRUEBA — no procesar como compra real." : "Hola Marea Rizada Shop, quiero consultar este pedido:", ...items.map((i) => "• " + (i.demo ? "[MUESTRA] " : "") + i.name + " x " + i.quantity + " — " + cop(i.price * i.quantity)), "Subtotal de referencia: " + cop(subtotal)].join("\n");
+  const texto = ["Hola Marea Rizada Shop, quiero consultar este pedido:", ...items.map((item) => "• " + item.name + " x " + item.quantity + " — " + cop(item.price * item.quantity)), "Subtotal de referencia: " + cop(subtotal)].join("\n");
   const numero = whatsapp.replace(/\D/g, "");
   const enlace = numero ? "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto) : "";
-  function agregar(p: Producto, demo = false) {
-    if (p.stock < 1) return;
-    setItems((old) => old.some((i) => i.id === p.id)
-      ? old.map((i) => i.id === p.id ? { ...i, quantity: Math.min(p.stock, i.quantity + 1) } : i)
-      : [...old, { id: p.id, name: p.name, price: p.price, quantity: 1, stock: p.stock, demo }]);
+
+  function agregar(producto: Producto) {
+    if (producto.stock < 1) return;
+    setPedidoSimulado(false);
+    setItems((actuales) => actuales.some((item) => item.id === producto.id)
+      ? actuales.map((item) => item.id === producto.id ? { ...item, quantity: Math.min(producto.stock, item.quantity + 1) } : item)
+      : [...actuales, { id: producto.id, name: producto.name, price: producto.price, quantity: 1, stock: producto.stock }]);
   }
+
   function cantidad(id: string, delta: number) {
-    setItems((old) => old.flatMap((i) => i.id === id ? (i.quantity + delta < 1 ? [] : [{ ...i, quantity: Math.min(i.stock, i.quantity + delta) }]) : [i]));
+    setPedidoSimulado(false);
+    setItems((actuales) => actuales.flatMap((item) => item.id === id ? (item.quantity + delta < 1 ? [] : [{ ...item, quantity: Math.min(item.stock, item.quantity + delta) }]) : [item]));
   }
+
   return <>
-    {productos.length ? <ul className="home-product-grid">{productos.map((p) => <li className="home-service home-product" key={p.id}>
-      {p.imageUrl ? <img className="home-card-photo" src={p.imageUrl} alt={p.name} /> : <div className="home-card-photo home-product-placeholder" aria-hidden="true" />}
-      <div className="home-card-copy"><div><p className="home-product-category">{p.category ?? "Cuidado capilar"}</p><h3>{p.name}</h3><p>{p.description}</p><p className="home-product-price">{cop(p.price)}{p.size ? " · " + p.size : ""}</p></div><button className="home-button home-button--outline" type="button" disabled={p.stock < 1} onClick={() => agregar(p)}><IconCarrito className="home-button-icon" />{p.stock > 0 ? "Agregar al carrito" : "Consultar disponibilidad"}</button></div>
-    </li>)}</ul> : <p className="home-nails-empty">Aún no hay productos activos en el catálogo.</p>}
-    <section className="home-samples"><p className="home-product-category">Muestras para probar el carrito · no son productos reales</p><p>Si agregas una muestra, el mensaje de WhatsApp indicará que es un pedido de prueba.</p><ul className="home-product-grid">{muestras.map(([id, name, size, crop]) => <li className="home-service home-product" key={id}><img className="home-card-photo" style={{ objectPosition: crop }} src="/landing/figma/shop.png" alt="Productos y herramientas de Marea Rizada" /><div className="home-card-copy"><div><h3>{name} · muestra</h3><p>Producto de prueba para revisar el catálogo.</p><p className="home-product-price">{size} · precio de prueba $0</p></div><button className="home-button home-button--outline" type="button" onClick={() => agregar({ id, name: name + " · muestra", description: "Producto de prueba", price: 0, imageUrl: null, size, category: "Muestra", stock: 99 }, true)}><IconCarrito className="home-button-icon" />Probar en el carrito</button></div></li>)}</ul></section>
-    {items.length > 0 && <aside className="home-cart" aria-label="Tu carrito"><h2>Tu carrito</h2><ul>{items.map((i) => <li className="flex flex-wrap items-center justify-between gap-3" key={i.id}><span>{i.name} · {cop(i.price)}</span><div className="flex items-center gap-3"><button className="home-quantity" type="button" onClick={() => cantidad(i.id, -1)} aria-label={"Quitar una unidad de " + i.name}>−</button><span>{i.quantity}</span><button className="home-quantity" type="button" onClick={() => cantidad(i.id, 1)} aria-label={"Agregar una unidad de " + i.name}>+</button></div></li>)}</ul><p className="home-product-price">Subtotal de referencia: {cop(subtotal)}</p>{enlace ? <a className="home-button home-button--foam" href={enlace} target="_blank" rel="noopener noreferrer"><IconWhatsApp className="home-button-icon" />Continuar por WhatsApp</a> : <p className="home-cart-help">Escríbenos por Instagram para confirmar tu pedido.</p>}<p className="home-cart-help">Confirmaremos disponibilidad, entrega y valor final por WhatsApp.</p></aside>}
+    {demoMode && <p className="home-shop-demo-notice" role="note">Productos y precios ficticios para probar la tienda. No representan inventario real; el carrito se simula en esta página.</p>}
+    <ul className="home-product-grid">{catalogo.map((producto, index) => <li className={`home-service home-product${demoMode ? " home-product--demo" : ""}`} key={producto.id}>
+      {demoMode
+        ? <ProductMockup kind={index === 0 ? "cream" : index === 1 ? "gel" : "mask"} />
+        : producto.imageUrl ? <img className="home-card-photo" src={producto.imageUrl} alt={producto.name} /> : <div className="home-card-photo home-product-placeholder" aria-hidden="true" />}
+      <div className="home-card-copy"><div>
+        <p className="home-product-category">{demoMode ? "Producto de prueba · precio ficticio" : producto.category ?? "Cuidado capilar"}</p>
+        <h3>{producto.name}</h3><p>{producto.description}</p>
+        <p className="home-product-price">{cop(producto.price)}{producto.size ? " · " + producto.size : ""}{demoMode && <span className="home-product-price-note">Precio de referencia</span>}</p>
+      </div><button className="home-button home-button--outline" type="button" disabled={producto.stock < 1} onClick={() => agregar(producto)}><IconCarrito className="home-button-icon" />{producto.stock > 0 ? "Añadir al carrito" : "Consultar disponibilidad"}</button></div>
+    </li>)}</ul>
+
+    {items.length > 0 && <aside className="home-cart" aria-label="Tu carrito"><h2>Tu carrito</h2><ul>{items.map((item) => <li className="flex flex-wrap items-center justify-between gap-3" key={item.id}><span>{item.name} · {cop(item.price)}</span><div className="flex items-center gap-3"><button className="home-quantity" type="button" onClick={() => cantidad(item.id, -1)} aria-label={"Quitar una unidad de " + item.name}>−</button><span>{item.quantity}</span><button className="home-quantity" type="button" onClick={() => cantidad(item.id, 1)} aria-label={"Agregar una unidad de " + item.name}>+</button></div></li>)}</ul><p className="home-product-price">Subtotal: {cop(subtotal)}</p>
+      {demoMode ? <><button className="home-button home-button--foam" type="button" onClick={() => setPedidoSimulado(true)}><IconCarrito className="home-button-icon" />Simular pedido</button><p className="home-cart-help" role="status" aria-live="polite">{pedidoSimulado ? "Pedido de prueba simulado. No se envió ni se cobró nada." : "El pedido es una simulación local; no se envía ni se cobra."}</p></>
+        : enlace ? <a className="home-button home-button--foam" href={enlace} target="_blank" rel="noopener noreferrer"><IconWhatsApp className="home-button-icon" />Continuar por WhatsApp</a> : <p className="home-cart-help">Escríbenos por Instagram para confirmar tu pedido.</p>}
+      {!demoMode && <p className="home-cart-help">Confirmaremos disponibilidad, entrega y valor final por WhatsApp.</p>}
+    </aside>}
   </>;
 }

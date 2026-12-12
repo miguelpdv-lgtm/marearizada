@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function ShopPage() {
   let liveProducts: Awaited<ReturnType<typeof getAllProducts>> = [];
   let whatsapp = "";
-  try { liveProducts = await getAllProducts(); } catch { /* Permite revisar las muestras sin base local. */ }
+  try { liveProducts = await getAllProducts(); } catch { /* Permite revisar el catálogo de prueba sin base local. */ }
   try {
     const settings = await getSettings();
     const branch = await prisma.branch.findFirst({ where: { active: true }, orderBy: { order: "asc" }, select: { whatsapp: true } });
@@ -24,20 +24,18 @@ export default async function ShopPage() {
   } catch { /* El enlace WhatsApp aparece al configurar el contacto del salón. */ }
 
   return <BrandShell>
-    <section className="home-shop-banner" aria-labelledby="shop-titulo">
-      <div className="home-wrap home-shop-banner-inner">
-        <div><p className="home-subtitle">Marea Rizada · Shop</p>
-          <h1 id="shop-titulo">Tu rutina de rizos.<br />También en casa.</h1>
-          <p>Productos que usamos en el salón, elegidos para acompañar tus ondas, rizos y crespos.</p>
-          <div className="home-hero-actions"><a className="home-button home-button--foam" href="#catalogo"><IconCarrito className="home-button-icon" />Ver productos</a><a className="home-family-instagram" href="https://instagram.com/marearizada_shop" target="_blank" rel="noopener noreferrer"><IconInstagram className="home-button-icon" />Instagram de Shop <IconFlecha className="home-button-icon" /></a></div>
-        </div>
-        <figure><img src="/landing/unsplash/shop-hero.webp" alt="Retrato de una mujer con rizos naturales" fetchPriority="high" /><figcaption>Una rutina pensada alrededor de tus rizos</figcaption></figure>
+    <section className="home-brand-banner home-brand-banner--shop" aria-labelledby="shop-titulo">
+      <div className="home-wrap home-brand-banner-copy">
+        <p className="home-subtitle">Marea Rizada · Shop</p>
+        <h1 id="shop-titulo">Tu rutina de rizos.<br />También en casa.</h1>
+        <p>{liveProducts.length ? "Productos que usamos en el salón, elegidos para acompañar tus ondas, rizos y crespos." : "Explora un catálogo de prueba de cuidado para ondas, rizos y crespos."}</p>
+        <div className="home-hero-actions"><a className="home-button home-button--foam" href="#catalogo"><IconCarrito className="home-button-icon" />Ver productos</a><a className="home-family-instagram" href="https://instagram.com/marearizada_shop" target="_blank" rel="noopener noreferrer"><IconInstagram className="home-button-icon" />Instagram de Shop <IconFlecha className="home-button-icon" /></a></div>
       </div>
     </section>
 
     <section className="home-services home-shop-section" id="catalogo" aria-labelledby="catalogo-titulo"><div className="home-wrap">
       <p className="home-subtitle">Elige lo que acompaña tu patrón</p><h2 id="catalogo-titulo">Productos para tus rizos</h2>
-      <p className="home-shop-intro">Arma tu selección y envíanos el pedido por WhatsApp. Confirmaremos disponibilidad y entrega antes de cerrar la compra.</p>
+      <p className="home-shop-intro">{liveProducts.length ? "Arma tu selección y envíanos el pedido por WhatsApp. Confirmaremos disponibilidad y entrega antes de cerrar la compra." : "Catálogo de prueba con productos y precios ficticios para revisar fichas, cantidades y carrito. No se envían ni se cobran pedidos."}</p>
       <ShopCatalogo productos={liveProducts.map((p) => ({ id: p.id, name: p.name, description: p.description, price: p.price, imageUrl: p.imageUrl, size: p.size, category: p.category?.name ?? null, stock: p.stock }))} whatsapp={whatsapp} />
     </div></section>
 

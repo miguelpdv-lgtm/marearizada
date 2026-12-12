@@ -19,8 +19,8 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 | Ruta | Propósito | Implementación |
 | --- | --- | --- |
 | `/` | Landing principal del salón de rizos: hero, 4 servicios, método (antes/después y tres pasos), patrones, familia Marea, preguntas y cierre. | `src/app/(landing)/page.tsx` |
-| `/nails` | Página propia de Nails: banner fotográfico compacto, servicios/precios activos de categorías de agenda `NAILS`, reserva y acceso a Instagram. | `src/app/(landing)/nails/page.tsx` |
-| `/shop` | Tienda con cabecera editorial compacta, catálogo público desde productos activos del panel, muestras para revisar diseño y carrito que prepara pedido por WhatsApp. | `src/app/(landing)/shop/page.tsx`, `ShopCatalogo.tsx` |
+| `/nails` | Página propia de Nails: hero fotográfico de fondo, servicios/precios activos de categorías de agenda `NAILS`, reserva y acceso a Instagram. | `src/app/(landing)/nails/page.tsx` |
+| `/shop` | Tienda con hero fotográfico de fondo, catálogo público desde productos activos del panel y carrito. Sin productos activos, muestra un catálogo de prueba con pedido simulado localmente. | `src/app/(landing)/shop/page.tsx`, `ShopCatalogo.tsx` |
 | `/reservar` | Flujo de reservas existente; recibe `?servicio=<id>` para abrir en el servicio correspondiente. | `src/app/(site)/reservar/` |
 | `/admin` | Panel existente, con agenda, servicios, inventario, clientes y ventas. | `src/app/admin/` |
 
@@ -40,12 +40,13 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 
 ## Estado de Nails y Shop
 
-- `/nails` mantiene el lenguaje visual de la landing nueva, con una cabecera fotográfica compacta para dar paso a la carta y reserva. Muestra servicios y precios activos de las categorías Nails; el enlace reserva con un servicio seleccionado. No inventar precios ni servicios reales. Las fotos propias finales y la definición completa de contenido aún pueden llegar después.
-- `/shop` tiene una cabecera editorial compacta y distinta a Nails: adelanta la entrada al catálogo/carrito y conserva una imagen de apoyo. No necesita repetir el hero de portada.
-- Nails y Shop usan ahora fotos provisionales de Unsplash en banners y bloques editoriales; los originales WebP locales, sus autores y enlaces están en `public/landing/unsplash/`. Sustituir sus rutas en `nails/page.tsx` y `shop/page.tsx` cuando lleguen las fotos propias.
+- `/nails` muestra servicios y precios activos de las categorías Nails; el enlace de reserva incluye el primer servicio disponible. No inventar precios ni servicios reales.
+- `/nails` y `/shop` comparten el mismo tamaño de hero: 440 px en escritorio y 500 px en móvil. Cada hero usa su foto como fondo, con una capa de contraste para el texto; no renderiza una foto en primer plano dentro de esa sección.
+- Nails y Shop usan fotos provisionales de Unsplash en sus fondos y bloques editoriales; las fuentes están en `public/landing/unsplash/FUENTES.md`. Sustituir las rutas cuando lleguen las fotos propias.
 - La animación inicial de la portada utiliza un fondo sal marina, nombre en abismo y control en marea, a juego con la versión clara del sitio.
-- `/shop` debe mantener el mismo shell visual. Los productos reales vienen del catálogo administrado desde `/admin/productos`; las muestras visuales se identifican explícitamente como muestras, no tienen precio comercial ni modifican inventario.
-- El carrito puede preparar una solicitud por WhatsApp con productos, cantidades y subtotal de referencia. Las muestras generan un texto explícito de pedido de prueba.
+- `/shop` debe mantener el mismo shell visual. Los productos reales vienen del catálogo administrado desde `/admin/productos`.
+- Cuando no hay productos activos, Shop ofrece tres productos ficticios de precio no nulo para probar fichas, cantidades y carrito. Están marcados como productos de prueba, no se guardan en la base ni modifican inventario; el carrito solo simula el pedido en la página y nunca contacta a WhatsApp ni cobra.
+- Cuando hay productos reales, el carrito conserva el flujo de consulta por WhatsApp con artículos, cantidades y subtotal de referencia.
 - El número de WhatsApp no está configurado en la consulta de producción observada. El usuario aún debe decidir si se usa el WhatsApp general del salón, uno específico de Shop o Instagram temporalmente. No adivinar ni inventar números.
 - No se ha definido checkout online, envío, recogida ni pagos para Shop; no declarar una compra como completada ni inventar políticas.
 
@@ -63,9 +64,8 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - Producción actualizada desde `codex/new-marea` en el deployment `dpl_EtnfdqXsiEa6vQDbGBcxJ3qe7d16` (READY), asociado al commit `df305a0`; alias de producción `https://marea-rizada.vercel.app/`. Se comprobó la navegación y el contenido renderizado de `/`, `/nails` y `/shop`; Nails presenta servicios activos de Supabase y Shop aún no tiene productos activos.
 - Commit `e9fa099`: se integraron cuatro fotos provisionales WebP de Unsplash en Nails y Shop, con sus fuentes en `public/landing/unsplash/FUENTES.md`; la animación inicial ahora usa fondo sal marina, texto abismo y control marea.
 - Producción actualizada desde `codex/new-marea` en el deployment `dpl_E3rjLxzk3C195afgvyPAeaBfhBuU` (READY), asociado al commit `e9fa099`; alias `https://marea-rizada.vercel.app/`. Se revisaron Nails y Shop en 1440×900 y 390×844, y la intro en ambos tamaños; su fondo es claro.
-- El carrito de muestras se comprobó en producción. Como no hay productos reales activos en el catálogo observado, el catálogo muestra las muestras de diseño; siguen marcadas como prueba y el mensaje WA también las identifica como tales.
 - El build de Preview falló por falta de `DATABASE_URL` en el entorno Preview; el build de Production sí tiene las variables Supabase y completó correctamente. Usar Production cuando se requiera consultar datos reales.
-- No reemplazar ni borrar silenciosamente las muestras hasta que existan productos/fotos reales o el usuario lo pida.
+- Cambio actual: heroes de Nails y Shop unificados en dimensiones y fondos fotográficos; catálogo vacío con productos ficticios de precio no nulo y carrito simulado sin WhatsApp ni cobro. Pendiente de desplegar.
 - Pendiente: el usuario debe indicar si los pedidos Shop usan el WhatsApp general, un número específico o Instagram temporalmente; no hay un WhatsApp configurado en producción y el carrito conserva el fallback a Instagram.
 
 ## Mantenimiento obligatorio

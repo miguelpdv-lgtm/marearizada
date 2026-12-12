@@ -25,14 +25,12 @@ export default async function NailsPage() {
   const reservarNails = servicios[0] ? `/reservar?servicio=${encodeURIComponent(servicios[0].id)}` : "/reservar";
 
   return <BrandShell>
-    <section className="home-nails-banner" aria-labelledby="nails-titulo">
-      <div className="home-wrap home-nails-banner-inner">
-        <div className="home-nails-banner-copy"><p className="home-subtitle">Marea Rizada · Nails</p>
-          <h1 id="nails-titulo">Manos cuidadas.<br />A tu ritmo.</h1>
-          <p>Manicura y pedicura con la misma calma y cuidado de Marea.</p>
-          <div className="home-hero-actions"><Link className="home-button home-button--foam" href={reservarNails}><IconReservas className="home-button-icon" />Ver servicios y reservar</Link><Link className="home-button home-button--outline" href="/">Conocer Marea Rizada <IconFlecha className="home-button-icon" /></Link></div>
-        </div>
-        <img src="/landing/unsplash/nails-service.webp" alt="Una especialista realiza una manicura en el salón" fetchPriority="high" />
+    <section className="home-brand-banner home-brand-banner--nails" aria-labelledby="nails-titulo">
+      <div className="home-wrap home-brand-banner-copy">
+        <p className="home-subtitle">Marea Rizada · Nails</p>
+        <h1 id="nails-titulo">Manos cuidadas.<br />A tu ritmo.</h1>
+        <p>Manicura y pedicura con la misma calma y cuidado de Marea.</p>
+        <div className="home-hero-actions"><Link className="home-button home-button--foam" href={reservarNails}><IconReservas className="home-button-icon" />Ver servicios y reservar</Link><Link className="home-button home-button--outline" href="/">Conocer Marea Rizada <IconFlecha className="home-button-icon" /></Link></div>
       </div>
     </section>
 

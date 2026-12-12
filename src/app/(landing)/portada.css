@@ -335,19 +335,18 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 }
 
 /* ---- Páginas propias de Nails y Shop, dentro de la identidad Marea ------ */
-.home-nails-banner { padding-block: 48px; background: var(--mr-concha-50); }
-.home-nails-banner-inner { display: grid; grid-template-columns: 1fr .88fr; align-items: center; gap: clamp(32px,6vw,84px); }
-.home-nails-banner-copy h1, .home-shop-banner h1 { color: var(--mr-abismo); font: 700 54px/1.08 var(--font-display); letter-spacing: 0; }
-.home-nails-banner-copy > p:not(.home-subtitle), .home-shop-banner-inner > div > p:not(.home-subtitle) { max-width: 500px; margin-top: 14px; color: var(--fg-muted); font-size: 18px; line-height: 28px; }
-.home-nails-banner .home-hero-actions { margin-top: 24px; }
-.home-nails-banner-inner > img { width: 100%; height: 344px; object-fit: cover; object-position: center 56%; border-radius: var(--r-concha); }
-.home-shop-banner { padding-block: 48px; background: var(--mr-espuma-50); }
-.home-shop-banner-inner { display: grid; grid-template-columns: 1.08fr .72fr; align-items: center; gap: clamp(32px,7vw,96px); }
-.home-shop-banner-inner figure { position: relative; height: 260px; overflow: hidden; border-radius: var(--r-concha); }
-.home-shop-banner-inner figure::after { position: absolute; inset: 45% 0 0; content: ""; background: linear-gradient(transparent,rgb(15 50 54 / .68)); }
-.home-shop-banner-inner figure img { width: 100%; height: 100%; object-fit: cover; }
-.home-shop-banner-inner figcaption { position: absolute; z-index: 1; inset: auto 20px 16px; color: white; font-size: 14px; }
-.home-shop-banner .home-hero-actions { align-items: center; margin-top: 24px; }
+.home-brand-banner { position: relative; display: flex; height: 440px; align-items: center; overflow: hidden; isolation: isolate; background-color: var(--mr-abismo); color: white; }
+.home-brand-banner--nails { background-image: linear-gradient(90deg,rgb(15 50 54 / .91) 0%,rgb(15 50 54 / .78) 42%,rgb(15 50 54 / .28) 100%),url("/landing/unsplash/nails-service.webp"); background-position: center, center 42%; background-size: cover; }
+.home-brand-banner--shop { background-image: linear-gradient(90deg,rgb(15 50 54 / .91) 0%,rgb(15 50 54 / .78) 42%,rgb(15 50 54 / .28) 100%),url("/landing/unsplash/shop-hero.webp"); background-position: center, center 45%; background-size: cover; }
+.home-brand-banner-copy { position: relative; z-index: 1; }
+.home-brand-banner .home-subtitle { color: var(--mr-espuma-100); }
+.home-brand-banner h1 { max-width: 800px; color: white; font: 700 54px/1.08 var(--font-display); letter-spacing: 0; }
+.home-brand-banner-copy > p:not(.home-subtitle) { max-width: 530px; margin-top: 14px; color: var(--mr-espuma-50); font-size: 18px; line-height: 28px; }
+.home-brand-banner .home-hero-actions { align-items: center; margin-top: 24px; }
+.home-brand-banner .home-button--outline { border-color: var(--mr-espuma-50); color: white; }
+.home-brand-banner .home-button--outline:hover { background: rgb(242 248 247 / .14); }
+.home-brand-banner .home-family-instagram { border-color: rgb(242 248 247 / .6); color: white !important; }
+.home-brand-banner .home-family-instagram:hover { background: rgb(242 248 247 / .14); }
 .home-subtitle { margin-bottom: 8px !important; color: var(--mr-arcilla); font: 600 13px/18px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
 .home-nails-services { margin-top: 30px !important; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 48px; }
 .home-nails-services li { min-height: 140px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding-block: 22px; }
@@ -374,8 +373,33 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 .home-quantity { width: 40px; height: 40px; border: 1px solid var(--mr-marea); background: var(--mr-perla); color: var(--mr-marea); font-size: 20px; }
 .home-cart-help { margin-top: 10px !important; color: var(--fg-muted); font-size: var(--fs-sm); }
 .home-product-category { color: var(--mr-arcilla); font: 600 12px/16px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
-.home-samples { margin-top: 52px !important; padding-top: 28px; border-top: 1px solid var(--line); }
-.home-samples > p { color: var(--fg-muted); }
+.home-shop-demo-notice { margin-top: 22px !important; padding: 14px 18px; border-left: 3px solid var(--mr-marea); background: var(--mr-espuma-50); color: var(--fg-muted); font-size: 14px; line-height: 21px; }
+.home-product-demo-art { position: relative; height: 230px; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 76%,rgb(158 229 231 / .55),transparent 48%),linear-gradient(145deg,var(--mr-concha-50),var(--mr-espuma-50)); }
+.home-product-demo-art--gel { background: radial-gradient(ellipse at 50% 76%,rgb(205 170 156 / .46),transparent 48%),linear-gradient(145deg,#f4e9e2,#d9eeee); }
+.home-product-demo-art--mask { background: radial-gradient(ellipse at 50% 76%,rgb(28 111 117 / .25),transparent 48%),linear-gradient(145deg,#e4f1ec,#f3e6df); }
+.home-product-demo-tag, .home-product-demo-size { position: absolute; z-index: 2; color: var(--mr-abismo); font: 600 10px/14px var(--font-mono); letter-spacing: .08em; }
+.home-product-demo-tag { top: 14px; left: 16px; }
+.home-product-demo-size { right: 16px; bottom: 14px; }
+.home-product-demo-pack { position: relative; width: 116px; height: 154px; display: flex; align-items: center; justify-content: center; border: 1px solid rgb(15 50 54 / .12); border-radius: 17px 17px 22px 22px; background: linear-gradient(100deg,#fff 0%,#eff7f4 53%,#dce9e5 100%); box-shadow: 8px 15px 20px rgb(15 50 54 / .17),inset -6px 0 8px rgb(15 50 54 / .04); }
+.home-product-demo-pack::after { position: absolute; inset: 0 8px auto; height: 15px; border-radius: 0 0 8px 8px; background: rgb(255 255 255 / .5); content: ""; }
+.home-product-demo-cap { position: absolute; top: -17px; left: 34px; width: 48px; height: 20px; border-radius: 7px 7px 3px 3px; background: linear-gradient(90deg,#1c6f75,#0f3236); }
+.home-product-demo-label { width: 86px; min-height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 7px; border: 1px solid rgb(28 111 117 / .24); background: rgb(255 255 255 / .8); color: var(--mr-abismo); text-align: center; }
+.home-product-demo-wave { color: var(--mr-marea); font-size: 22px; line-height: 19px; }
+.home-product-demo-label strong { margin-top: 3px; font: 700 11px/12px var(--font-body); letter-spacing: .08em; }
+.home-product-demo-label small { margin-top: 5px; color: var(--mr-arcilla); font: 600 7px/9px var(--font-mono); letter-spacing: .02em; }
+.home-product-demo-art--gel .home-product-demo-pack { width: 92px; height: 166px; border-radius: 22px 22px 14px 14px; }
+.home-product-demo-art--gel .home-product-demo-pack::before { position: absolute; top: -14px; left: 31px; width: 30px; height: 16px; border-radius: 5px 5px 2px 2px; background: #0f3236; content: ""; }
+.home-product-demo-art--gel .home-product-demo-cap { display: none; }
+.home-product-demo-art--gel .home-product-demo-label { width: 68px; }
+.home-product-demo-art--mask .home-product-demo-pack { width: 142px; height: 102px; margin-top: 30px; border-radius: 14px 14px 25px 25px; background: linear-gradient(100deg,#d9ebe7,#fff 52%,#d8e4df); }
+.home-product-demo-art--mask .home-product-demo-cap { top: -19px; left: 0; width: 140px; height: 23px; border: 1px solid rgb(15 50 54 / .12); border-radius: 8px 8px 5px 5px; background: linear-gradient(90deg,#0f3236,#1c6f75); }
+.home-product-demo-art--mask .home-product-demo-label { width: 114px; min-height: 67px; }
+.home-product-demo-art--mask .home-product-demo-label strong br { display: none; }
+.home-product-price-note { display: block; margin-top: 4px; color: var(--fg-muted); font-size: 12px; font-weight: 400; }
+.home-product--demo { overflow: hidden; }
+.home-product--demo .home-card-copy { min-height: 250px; }
+.home-product--demo button { margin-top: auto; }
+.home-cart-help[role="status"] { min-height: 22px; }
 .home-cart { margin-top: 48px; padding: clamp(20px,4vw,36px); border: 1px solid var(--line); border-radius: var(--r-concha); background: var(--mr-espuma-50); }
 .home-cart h2 { font-size: 32px; line-height: 38px; }
 .home-cart li { border-top: 1px solid var(--line); padding-block: 12px; }
@@ -391,15 +415,14 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-nails-note .home-wrap { gap: 28px; }
 }
 @media (max-width: 620px) {
-  .home-nails-banner, .home-shop-banner { padding-block: 28px 34px; }
-  .home-nails-banner-inner, .home-shop-banner-inner { grid-template-columns: 1fr; gap: 22px; }
-  .home-nails-banner-copy h1, .home-shop-banner h1 { font-size: 38px; line-height: 42px; }
-  .home-nails-banner-copy > p:not(.home-subtitle), .home-shop-banner-inner > div > p:not(.home-subtitle) { font-size: 16px; line-height: 24px; }
-  .home-nails-banner-inner > img { height: 238px; }
-  .home-nails-banner .home-hero-actions { flex-wrap: nowrap; gap: 8px; }
-  .home-nails-banner .home-button { flex: 1 1 0; min-width: 0; padding-inline: 10px; white-space: normal; text-align: center; font-size: 13px; }
-  .home-shop-banner-inner figure { height: 200px; }
-  .home-shop-banner .home-hero-actions { flex-wrap: wrap; }
+  .home-brand-banner { height: 500px; }
+  .home-brand-banner--nails { background-image: linear-gradient(90deg,rgb(15 50 54 / .86),rgb(15 50 54 / .66)),url("/landing/unsplash/nails-service.webp"); background-position: center,58% center; }
+  .home-brand-banner--shop { background-image: linear-gradient(90deg,rgb(15 50 54 / .88),rgb(15 50 54 / .65)),url("/landing/unsplash/shop-hero.webp"); background-position: center,58% center; }
+  .home-brand-banner h1 { font-size: 38px; line-height: 42px; }
+  .home-brand-banner-copy > p:not(.home-subtitle) { max-width: 430px; font-size: 16px; line-height: 24px; }
+  .home-brand-banner .home-hero-actions { align-items: flex-start; gap: 10px; }
+  .home-brand-banner .home-button { min-height: 46px; padding-inline: 14px; white-space: normal; text-align: center; font-size: 13px; }
+  .home-brand-banner .home-family-instagram { min-height: 46px; gap: 6px; padding-inline: 10px; font-size: 12px; }
   .home-shop-closer-inner { grid-template-columns: 1fr; gap: 24px; }
   .home-shop-closer-inner > img { height: 250px; }
   .home-nails-services, .home-nails-note .home-wrap { grid-template-columns: 1fr; }
@@ -409,6 +432,7 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-nails-note img { height: 260px; }
   .home-product-grid { grid-template-columns: 1fr; }
   .home-product .home-card-photo { height: 220px; }
-  .home-samples { margin-top: 38px !important; }
+  .home-product-demo-art { height: 220px; }
+  .home-product--demo .home-card-copy { min-height: 0; }
   .home-shop-closer { padding-block: 48px; }
 }
