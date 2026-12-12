@@ -53,9 +53,11 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 - Commit `9e401d7`: páginas iniciales de Nails y Shop.
 - Commit `dc11356`: primer carrito con WhatsApp.
 - Commit `ca94073`: productos de prueba agregados al carrito con mensaje de seguridad.
-- La landing y las primeras versiones de Nails/Shop llegaron a producción. El rediseño para que Nails y Shop usen `BrandShell` está implementado localmente en `codex/new-marea`, revisado en 390 y 1440 px y con typecheck correcto; queda desplegar esta revisión.
+- Landing, Nails y Shop comparten ya la identidad visual nueva en producción. Commit de rediseño `6941f52`, rama `codex/new-marea`; las rutas públicas respondieron 200 y sin overflow horizontal a 390 y 1440 px.
+- El carrito de muestras se comprobó en producción. Como no hay productos reales activos en el catálogo observado, el catálogo muestra las muestras de diseño; siguen marcadas como prueba y el mensaje WA también las identifica como tales.
 - El build de Preview falló por falta de `DATABASE_URL` en el entorno Preview; el build de Production sí tiene las variables Supabase y completó correctamente. Usar Production cuando se requiera consultar datos reales.
 - No reemplazar ni borrar silenciosamente las muestras hasta que existan productos/fotos reales o el usuario lo pida.
+- Pendiente: el usuario debe indicar si los pedidos Shop usan el WhatsApp general, un número específico o Instagram temporalmente; no hay un WhatsApp configurado en producción y el carrito conserva el fallback a Instagram.
 
 ## Mantenimiento obligatorio
 
