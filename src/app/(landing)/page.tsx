@@ -37,7 +37,7 @@ const preguntas = [
   ["¿Puedo venir si estoy dejando de alisarme?", "Sí. Podemos ayudarte a cuidar la transición y decidir contigo cuánto cortar en cada visita."],
   ["¿Cómo reservo mi cita?", "Escríbenos por mensaje directo en Instagram. Te contamos la disponibilidad y qué servicio encaja mejor contigo."],
 ] as const;
-const enlaces = [["Servicios", "#servicios"], ["El método", "#metodo"], ["Nails", "#nails"], ["Shop", "#shop"]] as const;
+const enlaces = [["Servicios", "#servicios"], ["El método", "#metodo"], ["Nails", "/nails"], ["Shop", "/shop"]] as const;
 const capas = [
   ["b064e9f24d3d52ca.svg", "2109b8f065df09e8.svg", "24d8ef8e9a9ff5d8.svg", "3fef00c13424fca3.svg"],
   ["072dcf49a2bd929a.svg", "83cb1f0a2c0c851d.svg", "cfd4a488e6d529bd.svg", "aef6405c5357c569.svg"],
@@ -92,7 +92,10 @@ export default function Portada() {
           <div className="home-wrap home-hero-content">
             <h1 id="titulo">Tu pelo.<br />Tus rizos.</h1>
             <p>Salón de ondas, rizos y crespos. Diagnóstico y cuidado del 2A al 4C.</p>
-            <a className="home-button home-button--foam" href={mensaje} {...externa}>Reservar cita</a>
+            <div className="home-hero-actions">
+              <a className="home-button home-button--foam" href={mensaje} {...externa}>Reservar cita</a>
+              <Link className="home-button home-button--shop" href="/shop">Comprar productos</Link>
+            </div>
           </div>
           <Olas lugar="portada" />
         </section>
@@ -168,14 +171,21 @@ export default function Portada() {
             <ul className="home-family-grid">
               {familia.map(([tipo, nombre, descripcion, cuenta, marca]) => (
                 <li key={tipo} id={tipo}>
-                  <a className={"home-family-card home-family-card--" + tipo} href={`https://instagram.com/${cuenta}`} {...externa}>
+                  <div className={"home-family-card home-family-card--" + tipo}>
                     <img className="home-card-photo" src={assets + tipo + ".png"} alt="" loading="lazy" />
                     <div className="home-family-copy">
                       <Isotipo archivo={marca} />
                       <div><h3>{nombre}</h3><p>{descripcion}</p></div>
-                      <span className="home-family-handle">@{cuenta} <span aria-hidden="true">→</span></span>
+                      <div className="home-family-actions">
+                        <Link className="home-family-primary" href={tipo === "salon" ? "#servicios" : `/${tipo}`}>
+                          {tipo === "salon" ? "Ver servicios" : tipo === "shop" ? "Ver productos" : "Explorar Nails"} <span aria-hidden="true">→</span>
+                        </Link>
+                        <a className="home-family-instagram" href={`https://instagram.com/${cuenta}`} {...externa}>
+                          Instagram <span aria-hidden="true">↗</span>
+                        </a>
+                      </div>
                     </div>
-                  </a>
+                  </div>
                 </li>
               ))}
             </ul>

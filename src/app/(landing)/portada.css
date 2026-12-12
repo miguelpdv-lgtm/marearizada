@@ -51,6 +51,8 @@
 .marea-home .home-button--outline { border: 1px solid var(--mr-marea); color: var(--mr-marea); }
 .marea-home .home-button--outline:hover { background: var(--mr-espuma-50); }
 .marea-home .home-button--foam { background: var(--mr-espuma); color: var(--mr-abismo); }
+.marea-home .home-button--shop { border: 1px solid var(--mr-espuma-50); color: var(--mr-espuma-50); background: rgb(15 50 54 / .42); }
+.marea-home .home-button--shop:hover { background: rgb(15 50 54 / .72); }
 .marea-home .home-button--foam:hover { background: var(--mr-espuma-100); }
 .home-mobile-menu { display: none; }
 
@@ -58,6 +60,7 @@
 .home-facade { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
 .home-hero::before { position: absolute; inset: 0; z-index: -1; content: ""; background: linear-gradient(90deg,#0f3236 0%,rgb(15 50 54 / .96) 20%,rgb(15 50 54 / .86) 37%,rgb(15 50 54 / .64) 49%,rgb(15 50 54 / .18) 60%,transparent 77%); }
 .home-hero-content { padding-top: var(--home-hero-top); padding-bottom: 170px; position: relative; z-index: 1; }
+.home-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .marea-home .home-hero h1 { font-size: var(--home-hero-title); line-height: var(--home-hero-line); font-weight: 800; color: white; }
 .home-hero p { margin: 22px 0 28px; max-width: 395px; font-size: 20px; line-height: 28px; color: var(--mr-espuma-50); }
 .home-waves {
@@ -161,7 +164,10 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 .home-family-card .home-card-photo { height: 156px; }
 .home-family-copy { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 29px 20px 15px; }
 .home-family-copy .home-mark { --mark-size: 48px; position: absolute; inset: -29px auto auto 20px; }
-.home-family-handle { color: var(--mr-marea); font: 600 13px/17px var(--font-mono); }
+.home-family-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home-family-primary { color: var(--mr-marea) !important; font-weight: 700; }
+.home-family-instagram { min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--line); border-radius: 3px; color: var(--mr-abismo) !important; font: 600 12px/16px var(--font-body); }
+.home-family-primary:hover, .home-family-instagram:hover { text-decoration: underline !important; text-underline-offset: 4px; }
 
 .home-questions { background: var(--mr-concha-50); padding-block: 90px 63px; }
 .home-questions-inner { display: grid; grid-template-columns: 1fr 1fr; }
@@ -274,6 +280,7 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
   .home-hero p { max-width: none; margin-block: 8px 24px; min-height: 0; font-size: 16px; line-height: 24px; }
   .home-hero-content { padding-bottom: 128px; }
   .home-hero .home-button { width: 100%; }
+  .home-hero-actions { flex-direction: column; }
   .home-waves--portada { height: 146px; }
   .home-waves--pie { height: 156px; }
   .home-wave { --agua: var(--agua-movil); --espuma: var(--espuma-movil); inset-inline: -14.36%; height: 125%; }
