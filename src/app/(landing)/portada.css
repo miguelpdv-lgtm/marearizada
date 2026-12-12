@@ -570,6 +570,7 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 .home-section-wave--shop { --section-wave: var(--mr-espuma-400); }
 .home-section-wave--salon { --section-wave: var(--mr-espuma-500); }
 .home-section-wave--nails { --section-wave: var(--mr-espuma-500); }
+.home-shop-closer .home-section-wave--top, .home-nails-note .home-section-wave--top { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .home-product, .home-public-service, .home-public-service-image img { transition: none; }
