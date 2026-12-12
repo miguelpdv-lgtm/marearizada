@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { IconFlecha, IconReservas } from "@/components/ui/icons";
+import { OlasDecorativas } from "@/components/brand/OlasDecorativas";
 import {
   descripcionPublica,
   imagenServicio,
@@ -33,6 +34,7 @@ export function ServiciosPublicos({
   }, []);
 
   return <section className={`home-service-catalog home-service-catalog--${agenda.toLowerCase()}`}>
+    <OlasDecorativas tono={agenda === "NAILS" ? "nails" : "salon"} />
     <div className="home-wrap">
       <p className="home-subtitle">{agenda === "NAILS" ? "Cuidado, color y detalle" : "Un plan para tu patrón"}</p>
       <h1>{titulo}</h1>
@@ -89,6 +91,7 @@ export function ServicioDetallePublico({
 
   return <>
     <section className={`home-service-detail home-service-detail--${agenda.toLowerCase()}`}>
+      <OlasDecorativas tono={agenda === "NAILS" ? "nails" : "salon"} />
       <div className="home-wrap home-service-detail-grid">
         <div className="home-service-detail-photo">
           {/* eslint-disable-next-line @next/next/no-img-element -- Imagen controlada por el catálogo de servicios. */}
