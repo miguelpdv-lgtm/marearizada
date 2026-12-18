@@ -44,15 +44,6 @@ export const AJUSTES_NUEVOS = [
     order: 5,
   },
   {
-    key: "email.resenas",
-    value: "true",
-    label: "Pedir reseña por correo después de la visita",
-    group: "contacto",
-    type: "BOOLEAN",
-    hint: "Les llega a las citas que quedaron como atendidas. Las reseñas entran a Contenido → Historias para que las apruebes.",
-    order: 6,
-  },
-  {
     key: "legal.razonSocial",
     value: "",
     label: "Razón social o titular del negocio",

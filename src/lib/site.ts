@@ -206,53 +206,9 @@ export const getTeam = cache(async () =>
   }),
 );
 
-export const getTestimonials = cache(async () =>
-  prisma.testimonial.findMany({
-    where: { active: true },
-    orderBy: [{ featured: "desc" }, { order: "asc" }],
-  }),
-);
-
-export const getGallery = cache(async () =>
-  prisma.galleryItem.findMany({
-    where: { active: true },
-    orderBy: { order: "asc" },
-  }),
-);
-
 export const getBranches = cache(async () =>
   prisma.branch.findMany({
     where: { active: true },
     orderBy: { order: "asc" },
   }),
 );
-
-/**
- * Destino del botón "Reserva tu cita".
- * Fase 1: enlace externo (Agenda Pro) o WhatsApp.
- * Fase 2: agenda propia en /reservar.
- */
-export function bookingTarget(settings: SiteSettings) {
-  if (settings.bool("phase.bookingEnabled")) {
-    return { href: "/reservar", external: false, ready: true as const };
-  }
-
-  const external = settings.get("phase.bookingUrl");
-  if (external) {
-    return { href: external, external: true, ready: true as const };
-  }
-
-  const whatsapp = settings.get("contact.whatsapp");
-  const message = settings.get(
-    "contact.whatsappMessage",
-    "¡Hola Marea Rizada! Quiero agendar una cita.",
-  );
-  const digits = whatsapp.replace(/\D/g, "");
-  const number = digits.startsWith("57") ? digits : `57${digits}`;
-
-  return {
-    href: digits ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : "#contacto",
-    external: Boolean(digits),
-    ready: false as const,
-  };
-}

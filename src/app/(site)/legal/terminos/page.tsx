@@ -83,13 +83,6 @@ export default async function Terminos() {
         </p>
       </Seccion>
 
-      <Seccion titulo="Reseñas">
-        <p>
-          Después de tu cita podemos invitarte a dejar una reseña. Al enviarla nos autorizas a
-          publicarla en este sitio con tu nombre de pila. Revisamos las reseñas antes de publicarlas
-          y no publicamos las que tengan datos personales de otras personas o lenguaje ofensivo.
-        </p>
-      </Seccion>
 
       <Seccion titulo="Contenido del sitio">
         <p>

@@ -62,8 +62,6 @@ export default async function PanelLayout({
     {
       titulo: "Sitio",
       items: [
-        { label: "Reseñas e historias", href: "/admin/historias", icono: "resenas" },
-        { label: "Galería", href: "/admin/galeria", icono: "galeria" },
         { label: "Fotos y videos del sitio", href: "/admin/medios", icono: "medios" },
         ...(canManageSettings(user.role)
           ? [{ label: "Configuración", href: "/admin/configuracion", icono: "configuracion" as const }]

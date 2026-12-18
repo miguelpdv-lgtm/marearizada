@@ -4,7 +4,7 @@ import { Footer } from "@/components/site/Footer";
 import { Header, SpriteMarca } from "@/components/site/Header";
 import { MareaVivo } from "@/components/site/MareaVivo";
 
-import { bookingTarget, getSettings } from "@/lib/site";
+import { getSettings } from "@/lib/site";
 import { prepararIntro } from "@/lib/marea/prepararIntro";
 
 import "./marea.css";
@@ -45,8 +45,6 @@ export default async function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const settings = await getSettings();
-  const booking = bookingTarget(settings);
 
   return (
     <>
@@ -58,7 +56,7 @@ export default async function SiteLayout({
       >
         Saltar al contenido
       </a>
-      <Header bookingHref={booking.href} bookingExternal={booking.external} />
+      <Header bookingHref="/reservar" bookingExternal={false} />
       <main id="contenido">{children}</main>
       <Footer />
       <MareaVivo />

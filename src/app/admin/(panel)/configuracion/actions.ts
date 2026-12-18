@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { AJUSTES_OCULTOS } from "@/lib/ajustes";
 import { prisma } from "@/lib/db";
 import { requireUserForAction } from "@/lib/auth";
 import { canManageSettings } from "@/lib/constants";
@@ -20,7 +21,7 @@ export async function updateSettings(
     await requireUserForAction(canManageSettings);
 
     const settings = await prisma.setting.findMany({
-      where: { group },
+      where: { group, key: { notIn: AJUSTES_OCULTOS } },
       select: { key: true, type: true },
     });
 

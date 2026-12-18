@@ -58,9 +58,10 @@ export function Field({
 export function Input({
   name,
   type = "text",
+  className = "",
   ...rest
 }: React.InputHTMLAttributes<HTMLInputElement> & { name: string }) {
-  return <input id={name} name={name} type={type} className={inputBase} {...rest} />;
+  return <input id={name} name={name} type={type} className={`${inputBase} ${className}`} {...rest} />;
 }
 
 export function Textarea({

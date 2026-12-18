@@ -19,6 +19,8 @@ const AJUSTES_RETIRADOS = [
   "jobs.formUrl",
 ];
 
+export const AJUSTES_OCULTOS = ["phase.bookingEnabled", "phase.bookingUrl", "email.resenas"];
+
 export async function asegurarAjustes() {
   await prisma.setting.createMany({
     data: AJUSTES_NUEVOS.map((a) => ({ ...a })),

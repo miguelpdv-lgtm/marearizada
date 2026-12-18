@@ -56,9 +56,6 @@ export default async function Privacidad() {
               cabello.
             </>,
             <>
-              <strong>Si dejas una reseña:</strong> tu nombre y lo que escribas.
-            </>,
-            <>
               <strong>Del uso del sitio:</strong> datos técnicos básicos, como tu dirección IP, que
               usamos para frenar el uso abusivo de los formularios.
             </>,
@@ -77,7 +74,6 @@ export default async function Privacidad() {
             "Dejarte cambiar tu cita desde el enlace que te enviamos.",
             "Registrar y conciliar tus abonos y pagos.",
             "Llevar tu historial, para que el equipo sepa qué se te ha hecho antes y pueda recomendarte mejor.",
-            "Invitarte a dejar una reseña después de tu cita.",
             "Atender tus preguntas, reclamos y solicitudes de garantía.",
             "Mantener la seguridad del sitio y prevenir fraude o uso abusivo.",
           ]}

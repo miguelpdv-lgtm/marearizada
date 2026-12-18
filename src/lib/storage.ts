@@ -34,10 +34,8 @@ export const CARPETAS = [
   "servicios",
   "productos",
   "equipo",
-  "historias",
   "sucursales",
   "blog",
-  "galeria",
   "medios",
   "marca",
 ] as const;

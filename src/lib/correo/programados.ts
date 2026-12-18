@@ -2,27 +2,16 @@ import "server-only";
 
 import type { Appointment, Branch, Service } from "@prisma/client";
 
-import { getSettings, urlSitio } from "@/lib/site";
-import { tokenResena } from "@/lib/pagos";
+import { getSettings } from "@/lib/site";
 
 import { cuando, enlaceCambiar, pieDe } from "./avisos";
 import { correoDelSalon, enviar } from "./enviar";
 import { boton, escapar, fila, parrafo, plantilla, tablaDatos } from "./plantilla";
 
-/**
- * Correos que no responden a una acción sino al calendario: el recordatorio
- * del mismo día y la invitación a dejar una reseña después de la visita.
- * El recordatorio lo manda la primera entrada del día al panel; la reseña, el trabajo diario (/api/cron/diario). Devuelven true si el correo
- * salió, para que el trabajo marque la cita y no lo repita.
- */
-
 type Cita = Appointment & { service: Service | null; branch: Branch | null };
 type Ajustes = Awaited<ReturnType<typeof getSettings>>;
 
 const primerNombre = (nombre: string) => escapar(nombre.trim().split(/\s+/)[0] ?? nombre);
-
-export const enlaceResena = (codigo: string) =>
-  `${urlSitio()}/resena?c=${encodeURIComponent(codigo)}&t=${tokenResena(codigo)}`;
 
 export async function enviarRecordatorio(cita: Cita, settings: Ajustes, delDia = false) {
   if (!cita.clientEmail) return false;
@@ -55,32 +44,6 @@ export async function enviarRecordatorio(cita: Cita, settings: Ajustes, delDia =
         parrafo("¿No alcanzas a venir? Muévela tú misma con este botón, mientras haya cupo:"),
         boton(delDia ? "Reagendar mi cita" : "Cambiar mi cita", enlaceCambiar(cita.code)),
         whatsapp ? parrafo(`O escríbenos por WhatsApp al ${escapar(whatsapp)}.`) : "",
-      ].join(""),
-    }),
-  });
-}
-
-export async function enviarInvitacionResena(cita: Cita, settings: Ajustes) {
-  if (!cita.clientEmail) return false;
-
-  return enviar({
-    para: cita.clientEmail,
-    asunto: "¿Cómo te fue en Marea Rizada?",
-    responderA: correoDelSalon(settings.get("contact.email")) || null,
-    html: plantilla({
-      titulo: "Gracias por venir",
-      etiqueta: "Tu visita",
-      despedida: true,
-      pie: pieDe(settings, "Te llega porque tuviste una cita en Marea Rizada."),
-      preencabezado: "Cuéntanos cómo quedó tu rizo. Son dos minutos.",
-      cuerpo: [
-        parrafo(
-          `Hola ${primerNombre(cita.clientName)}, gracias por venir a tu cita de ${escapar(
-            cita.service?.name?.toLowerCase() ?? "rizos",
-          )}. Nos encantaría saber cómo te fue y cómo va tu rizo.`,
-        ),
-        parrafo("Tu reseña ayuda a otras personas con rizos a encontrarnos, y a nosotras a mejorar."),
-        boton("Dejar mi reseña", enlaceResena(cita.code)),
       ].join(""),
     }),
   });

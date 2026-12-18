@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/admin/ui";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { canManageSettings } from "@/lib/constants";
-import { asegurarAjustes } from "@/lib/ajustes";
+import { asegurarAjustes, AJUSTES_OCULTOS } from "@/lib/ajustes";
 import { SettingsGroupForm } from "./SettingsGroupForm";
 
 export const metadata = { title: "Configuración" };
@@ -26,17 +26,17 @@ const GROUP_META: Record<string, { title: string; description: string }> = {
   },
   redes: {
     title: "Redes sociales",
-    description: "Los enlaces del pie de página y de la galería.",
+    description: "Los enlaces a las redes sociales del salón.",
   },
   seo: {
     title: "Google y buscadores",
     description:
-      "Verificación del sitio en Google Search Console y Bing. Los datos del local (coordenadas, enlace de reseñas) se editan en Locales.",
+      "Verificación del sitio en Google Search Console y Bing. Las coordenadas se editan en Local.",
   },
   fases: {
-    title: "Reservas en línea",
+    title: "Agenda del sitio",
     description:
-      "Si la reserva en línea está abierta, con cuánta anticipación se reserva, el abono y el tiempo para pagarlo.",
+      "Define la anticipación, el abono y el plazo de pago para las citas de esta página.",
   },
   operacion: {
     title: "Operación",
@@ -52,6 +52,7 @@ export default async function SettingsPage() {
   await asegurarAjustes();
 
   const settings = await prisma.setting.findMany({
+    where: { key: { notIn: AJUSTES_OCULTOS } },
     orderBy: [{ group: "asc" }, { order: "asc" }],
   });
 

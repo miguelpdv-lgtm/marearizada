@@ -18,8 +18,6 @@ export type Icono =
   | "equipo"
   | "local"
   | "usuarios"
-  | "resenas"
-  | "galeria"
   | "medios"
   | "reportes"
   | "comisiones"
@@ -89,16 +87,6 @@ const TRAZOS: Record<Icono, React.ReactNode> = {
     <>
       <rect x="4" y="10.5" width="16" height="10.5" rx="2" />
       <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 15v2" />
-    </>
-  ),
-  resenas: (
-    <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" />
-  ),
-  galeria: (
-    <>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <circle cx="9" cy="9.5" r="1.8" />
-      <path d="M21 16l-5-5-8 8" />
     </>
   ),
   medios: (

@@ -13,7 +13,7 @@ export default async function NuevaPromocionPage() {
     <>
       <PageHeader
         title="Nueva promoción"
-        description="Se aplica sola en la tienda y en la caja mientras esté vigente."
+        description="Define el descuento, dónde se aplica y durante cuánto tiempo."
         breadcrumb={{ label: "Promociones", href: "/admin/promociones" }}
       />
       <PromocionForm action={crearPromocion} catalogo={catalogo} />

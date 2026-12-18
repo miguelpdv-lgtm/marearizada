@@ -87,7 +87,8 @@ export function PromocionForm({
     >
       {(errors) => (
         <>
-          <div className="admin-card space-y-6">
+          <div className="admin-card space-y-5 p-5 sm:p-7">
+            <h2 className="font-display text-xl text-ink">Descuento</h2>
             <Field
               label="Nombre"
               name="name"
@@ -98,12 +99,12 @@ export function PromocionForm({
               <Input
                 name="name"
                 defaultValue={promocion?.name}
-                placeholder="Ej.: Día de la madre · 20% en hidrataciones"
+                placeholder="Ej.: 20% en hidrataciones"
                 required
               />
             </Field>
 
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Tipo de descuento" name="kind" errors={errors}>
                 <Select
                   name="kind"
@@ -141,7 +142,8 @@ export function PromocionForm({
             </div>
           </div>
 
-          <div className="admin-card space-y-6">
+          <div className="admin-card space-y-5 p-5 sm:p-7">
+            <h2 className="font-display text-xl text-ink">Aplicación</h2>
             <Field
               label="A qué aplica"
               name="scope"
@@ -178,7 +180,7 @@ export function PromocionForm({
               label="Dónde vale"
               name="channel"
               errors={errors}
-              hint="Una promoción de las reservas en línea no tiene por qué aplicarse sola en caja."
+              hint="Elige dónde se aplicará el descuento."
             >
               <Select name="channel" defaultValue={promocion?.channel ?? "AMBOS"}>
                 {Object.entries(CANALES).map(([v, l]) => (
@@ -190,13 +192,14 @@ export function PromocionForm({
             </Field>
           </div>
 
-          <div className="admin-card space-y-6">
-            <div className="grid gap-6 sm:grid-cols-2">
+          <div className="admin-card space-y-5 p-5 sm:p-7">
+            <h2 className="font-display text-xl text-ink">Cupón y vigencia</h2>
+            <div className="grid gap-5 sm:grid-cols-2">
               <Field
                 label="Código de cupón"
                 name="code"
                 errors={errors}
-                hint="Opcional. Con código, el descuento solo aplica a quien lo escriba al reservar (ej.: BIENVENIDA). Sin código, aplica solo."
+                hint="Déjalo vacío para aplicar el descuento automáticamente."
               >
                 <Input
                   name="code"
@@ -216,7 +219,7 @@ export function PromocionForm({
                 <Input name="maxUses" type="number" min={1} defaultValue={promocion?.maxUses ?? ""} />
               </Field>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <Field
                 label="Desde"
                 name="startsAt"
@@ -253,9 +256,7 @@ export function PromocionForm({
           </div>
 
           <p className="text-xs leading-relaxed text-muted">
-            Cuando dos promociones cubren el mismo ítem gana la que más rebaja,
-            nunca se suman. El precio siempre se recalcula en el servidor: lo que
-            se muestre en el sitio es informativo, lo que se cobra sale de acá.
+            Si coinciden varias promociones, se aplica solo el descuento más alto.
           </p>
         </>
       )}

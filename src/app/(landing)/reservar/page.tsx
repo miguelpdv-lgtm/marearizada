@@ -6,7 +6,6 @@ import { getSettings } from "@/lib/site";
 import { hoyBogota } from "@/lib/agenda";
 import { pasarelaActiva } from "@/lib/pasarela";
 import { etiquetaPromocion, mejorDescuento, promocionesVigentes } from "@/lib/promociones";
-import { whatsappLink } from "@/lib/format";
 import { ReservaFlow } from "./ReservaFlow";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +24,6 @@ export default async function ReservarPage({
 }) {
   const { servicio: servicioInicial } = await searchParams;
   const settings = await getSettings();
-  const activa = settings.bool("phase.bookingEnabled");
 
   const [sede, categorias, equipo, promociones] = await Promise.all([
     prisma.branch.findFirst({ where: { active: true }, orderBy: { order: "asc" } }),
@@ -83,25 +81,15 @@ export default async function ReservarPage({
 
   // El abono es obligatorio: sin pasarela de pagos no se abre la reserva.
   const sinPasarela = !pasarelaActiva();
-  if (!activa || !sede || lineas.length === 0 || sinPasarela) {
-    const wa = whatsappLink(
-      settings.get("contact.whatsapp"),
-      "¡Hola Marea Rizada! Quiero agendar una cita.",
-    );
-
+  if (!sede || lineas.length === 0 || sinPasarela) {
     return (
       <section className="rf-paused">
         <div className="home-wrap">
           <h1>
             {sinPasarela ? "El agendamiento en línea estará disponible pronto" : "El agendamiento en línea está en pausa"}
           </h1>
-          <p>Escríbenos y te ayudamos a agendar tu visita.</p>
+          <p>Vuelve a intentarlo más tarde para reservar aquí.</p>
           <div className="rf-paused-actions">
-            {wa && (
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="home-button home-button--foam">
-                Escribir por WhatsApp
-              </a>
-            )}
             <Link href="/" className="home-button home-button--outline">
               Volver al inicio
             </Link>

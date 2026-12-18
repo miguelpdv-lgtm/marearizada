@@ -4,7 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 // SHA-256 del token aleatorio de 256 bits guardado en Vercel (solo Production).
 const digest = "bc33fd7644e13e4c39acc0656aed1f1d2ab104990540a965c0965630163dea7a";
 const encode = (v) => new TextEncoder().encode(v);
-const allowed = /^(servicios|productos|equipo|historias|sucursales|blog|galeria|medios|marca)\/[a-z0-9_-]{1,120}\.[a-z0-9]{1,12}$/i;
+const allowed = /^(servicios|productos|equipo|sucursales|blog|medios|marca)\/[a-z0-9_-]{1,120}\.[a-z0-9]{1,12}$/i;
 
 Deno.serve(async (req) => {
   const token = req.headers.get("authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];

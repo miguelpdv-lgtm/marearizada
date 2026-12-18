@@ -26,7 +26,7 @@ export function canManageSettings(role: string) {
   return role === "ADMIN";
 }
 
-/** Servicios, productos, equipo, testimonios, galería, sucursales, medios. */
+/** Servicios, productos, equipo, sucursales, medios. */
 export function canManageContent(role: string) {
   return role === "ADMIN" || role === "EDITOR";
 }

@@ -11,8 +11,8 @@ import { formatCOP } from "@/lib/format";
 import { ETIQUETA } from "../agenda/estado";
 import { METODO_PAGO_LABEL, type MetodoPago } from "@/lib/constants";
 import { mediosDePagoReporte, resumenReporte } from "./queries";
-import { BookingOriginChart, DailyBookingsChart, RevenueTrendChart } from "./Charts";
-import { GraficaDona } from "@/components/admin/GraficaDona";
+import { Actividad } from "./Charts";
+import type { Tajada } from "@/components/admin/GraficaDona";
 import { desgloseVentas, tajadasDesglose } from "@/lib/desgloseVentas";
 
 export const dynamic = "force-dynamic";
@@ -53,14 +53,13 @@ export default async function ReportesPage({
     resumenReporte({ desde, hasta, branchId: sedeId }),
     resumenReporte({ desde: desdeAnterior, hasta: hastaAnterior, branchId: sedeId }),
     mediosDePagoReporte({ desde, hasta, branchId: sedeId }),
-    // Las mismas donas de Ventas, para el período elegido.
     desgloseVentas({
       branchIds: sedeId ? [sedeId] : sedes.map((s) => s.id),
       desde: aUtc(desde, "00:00"),
       hasta: aUtc(hasta, "00:00"),
     }),
   ]);
-  const donas = tajadasDesglose(desglose);
+  const detalle = tajadasDesglose(desglose);
   const masUsado = medios[0];
   const etiquetaMedio = (m: string) => METODO_PAGO_LABEL[m as MetodoPago] ?? m;
 
@@ -86,10 +85,10 @@ export default async function ReportesPage({
     b === 0 ? null : Math.round(((a - b) / b) * 1000) / 10;
 
   return (
-    <>
+    <div className="mr-reports">
       <PageHeader
         title="Reportes"
-        description={`${etiquetaPeriodo(periodo, fecha)} · comparado con el período anterior.`}
+        description="Las variaciones comparan el período elegido con el anterior."
         action={{ label: "Comisiones", href: "/admin/reportes/comisiones" }}
       />
 
@@ -118,129 +117,114 @@ export default async function ReportesPage({
         ))}
       </div>
 
-      <PeriodoSwitcher
-        periodo={periodo}
-        etiqueta={etiquetaPeriodo(periodo, fecha)}
-        hrefPeriodo={(p) => enlace({ periodo: p === "mes" ? undefined : p })}
-        navegacion={{
-          anterior: enlace({ fecha: moverPeriodo(periodo, fecha, -1) }),
-          hoy: enlace({ fecha: undefined }),
-          siguiente: enlace({ fecha: moverPeriodo(periodo, fecha, 1) }),
-        }}
-        extra={
-          <a
-            href={enlaceExportar()}
-            className="btn btn-outline px-4 py-2 text-xs"
-          >
-            Descargar CSV
-          </a>
-        }
-      />
+      <div className="mr-controls">
+        <PeriodoSwitcher
+          periodo={periodo}
+          etiqueta={etiquetaPeriodo(periodo, fecha)}
+          hrefPeriodo={(p) => enlace({ periodo: p === "mes" ? undefined : p })}
+          navegacion={{
+            anterior: enlace({ fecha: moverPeriodo(periodo, fecha, -1) }),
+            hoy: enlace({ fecha: undefined }),
+            siguiente: enlace({ fecha: moverPeriodo(periodo, fecha, 1) }),
+          }}
+          extra={
+            <a
+              href={enlaceExportar()}
+              className="btn btn-outline px-4 py-2 text-xs"
+            >
+              Descargar CSV
+            </a>
+          }
+        />
 
-      <div className="grid gap-px border border-stone bg-stone sm:grid-cols-2 lg:grid-cols-4">
-        <Metrica label="reservas" valor={actual.totalReservas} delta={delta(actual.totalReservas, anterior.totalReservas)} />
-        <Metrica label="ingresos" valor={formatCOP(actual.ingresos)} delta={delta(actual.ingresos, anterior.ingresos)} />
-        <Metrica
-          label="clientes nuevos"
-          valor={actual.nuevosClientes}
-          delta={delta(actual.nuevosClientes, anterior.nuevosClientes)}
-        />
-        <Metrica
-          label="ocupación aproximada"
-          valor={actual.ocupacion != null ? `${Math.round(actual.ocupacion * 100)}%` : "—"}
-        />
+      </div>
+      <div className="admin-card grid grid-cols-2 gap-px !bg-[#d3e3e1] xl:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <Metrica label="Ingresos de citas atendidas" valor={formatCOP(actual.ingresos)} delta={delta(actual.ingresos, anterior.ingresos)} principal />
+        <Metrica label="Reservas" valor={actual.totalReservas} delta={delta(actual.totalReservas, anterior.totalReservas)} />
+        <Metrica label="Clientes nuevos" valor={actual.nuevosClientes} delta={delta(actual.nuevosClientes, anterior.nuevosClientes)} />
+        <Metrica label="Ocupación estimada" valor={actual.ocupacion != null ? `${Math.round(actual.ocupacion * 100)}%` : "—"} />
       </div>
 
-      <div className="mt-10 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <section className="admin-card bg-paper p-6 sm:p-7">
-          <div className="mb-6">
-            <p className="admin-kicker mb-2">Ritmo del período</p>
-            <h2 className="t-card text-ink">Reservas por día</h2>
-            <p className="mt-1 text-sm text-muted">La actividad del período elegido.</p>
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(18rem,1fr)]">
+        <Actividad key={`${desde}-${hasta}-${sedeId}`} datos={actual.porDia} />
+        <section className="admin-card p-5 sm:p-6">
+          <h2 className="font-display text-xl text-ink">Estado de las citas</h2>
+          <dl className="mt-4 space-y-3">
+            {Object.entries(ETIQUETA).map(([estado, etiqueta]) => {
+              const n = actual.porEstado[estado] ?? 0;
+              return (
+                <div key={estado} className="grid grid-cols-[9rem_1fr_2rem] items-center gap-2 text-sm">
+                  <dt>{etiqueta}</dt>
+                  <dd className="col-span-2 flex items-center gap-2">
+                    <Barra n={n} total={actual.totalReservas} />
+                    <strong className="w-9 text-right">{n}</strong>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          <div className="mt-5 flex flex-wrap justify-between gap-2 border-t border-stone pt-4 text-sm">
+            <span>Desde la web <b>{actual.online}</b></span>
+            <span>En el salón <b>{actual.manual}</b></span>
           </div>
-          <DailyBookingsChart datos={actual.porDia} />
-        </section>
-
-        <section className="admin-card bg-pink-pale p-6 sm:p-7">
-          <div className="mb-6">
-            <p className="admin-kicker mb-2">Canal de entrada</p>
-            <h2 className="t-card text-ink">Origen de las reservas</h2>
-            <p className="mt-1 text-sm text-muted">Online frente a agenda manual.</p>
-          </div>
-          <BookingOriginChart online={actual.online} manual={actual.manual} />
         </section>
       </div>
 
-      <section className="admin-card mt-4 bg-cream p-6 sm:p-7">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="admin-kicker mb-2">Ingresos atendidos</p>
-            <h2 className="t-card text-ink">Tendencia del período</h2>
-          </div>
-          <p className="text-xs text-muted">Solo reservas marcadas como atendidas</p>
+      <section className="mt-8">
+        <h2 className="font-display text-2xl text-ink">Cobros del período</h2>
+        <p className="mb-4 mt-1 text-sm text-muted">Incluye ventas, citas atendidas y cobros históricos importados.</p>
+        <div className="grid gap-5 xl:grid-cols-2">
+          <Desglose titulo="Servicios y productos" filas={detalle.tipo} />
+          <Desglose titulo="Medios de pago" filas={detalle.metodo} />
         </div>
-        <RevenueTrendChart datos={actual.porDia} />
+        {masUsado && <p className="mt-3 text-sm text-muted">
+          Medio más usado · {etiquetaMedio(masUsado.medio)} ({masUsado.veces} {masUsado.veces === 1 ? "pago" : "pagos"})
+        </p>}
       </section>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <GraficaDona titulo="Servicios vs. productos" tajadas={donas.tipo} />
-        <GraficaDona titulo="Medios de pago" tajadas={donas.metodo} />
-      </div>
-      <p className="mt-2 text-xs text-muted">
-        En pesos pagados: ventas, citas atendidas y el histórico de AgendaPro.
-        {masUsado &&
-          ` El medio más usado: ${etiquetaMedio(masUsado.medio)} (${masUsado.veces} ${masUsado.veces === 1 ? "pago" : "pagos"}).`}
-      </p>
-
-      <div className="mt-10">
-        <p className="mb-3 text-[11px] tracking-[0.12em] text-muted uppercase">Reservas por estado</p>
-        <div className="grid gap-px border border-stone bg-stone sm:grid-cols-5">
-          {Object.entries(ETIQUETA).map(([estado, etiqueta]) => (
-            <div key={estado} className="bg-white px-5 py-4">
-              <p className="display text-2xl text-ink">{actual.porEstado[estado] ?? 0}</p>
-              <p className="t-small mt-1">{etiqueta.toLowerCase()}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-10">
-        <p className="mb-3 text-[11px] tracking-[0.12em] text-muted uppercase">
-          Origen de las reservas
-        </p>
-        <div className="grid gap-px border border-stone bg-stone sm:grid-cols-2">
-          <div className="bg-white px-5 py-4">
-            <p className="display text-2xl text-ink">{actual.online}</p>
-            <p className="t-small mt-1">desde el sitio (online)</p>
-          </div>
-          <div className="bg-white px-5 py-4">
-            <p className="display text-2xl text-ink">{actual.manual}</p>
-            <p className="t-small mt-1">cargadas a mano en el panel</p>
-          </div>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }
 
-function Metrica({
-  label,
-  valor,
-  delta,
-}: {
-  label: string;
-  valor: string | number;
-  delta?: number | null;
+function Metrica({ label, valor, delta, principal }: {
+  label: string; valor: string | number; delta?: number | null; principal?: boolean;
 }) {
   return (
-    <div className="bg-white px-5 py-5">
-      <p className="display text-2xl text-ink">{valor}</p>
-      <p className="t-small mt-1">{label}</p>
-      {delta != null && (
-        <p className={`mt-1 text-xs ${delta >= 0 ? "text-emerald-600" : "text-red-600"}`}>
-          {delta >= 0 ? "↑" : "↓"} {Math.abs(delta)}% vs. período anterior
-        </p>
-      )}
+    <div className={`min-w-0 p-4 sm:p-6 ${principal ? "bg-[#103639] text-white" : "bg-white text-ink"}`}>
+      <p className="text-sm font-medium">{label}</p>
+      <p className="mt-2 text-[clamp(1.1rem,1.9vw,1.8rem)] font-bold tracking-tight [overflow-wrap:anywhere]">{valor}</p>
+      {delta != null && <p className={`mt-1 text-xs font-semibold ${principal ? "text-[#9ee5e7]" : "text-[#25656b]"}`}>
+        {delta > 0 ? "+" : ""}{delta.toLocaleString("es-CO")} %
+      </p>}
     </div>
+  );
+}
+
+function Barra({ n, total }: { n: number; total: number }) {
+  return (
+    <span aria-hidden="true" className="block h-2 flex-1 overflow-hidden rounded-full bg-[#e8f2f1]">
+      <span className="block h-full rounded-full bg-[#298589]" style={{ width: `${total ? n / total * 100 : 0}%` }} />
+    </span>
+  );
+}
+
+function Desglose({ titulo, filas }: { titulo: string; filas: Tajada[] }) {
+  const total = filas.reduce((suma, fila) => suma + fila.valor, 0);
+  return (
+    <section className="admin-card p-5 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-display text-xl">{titulo}</h3>
+        <strong>{formatCOP(total)}</strong>
+      </div>
+      {total === 0 ? <p className="mt-4 text-sm text-muted">Sin cobros registrados.</p> :
+        filas.filter(f => f.valor > 0).sort((a,b) => b.valor - a.valor).map(f => (
+          <div key={f.id} className="mt-5">
+            <div className="mb-2 flex flex-wrap justify-between gap-2 text-sm">
+              <span>{f.label} · {Math.round(f.valor / total * 100)} %</span>
+              <b>{formatCOP(f.valor)}</b>
+            </div>
+            <Barra n={f.valor} total={total} />
+          </div>
+        ))}
+    </section>
   );
 }

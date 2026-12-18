@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import type { Branch } from "@prisma/client";
 
@@ -165,19 +165,6 @@ export function BranchForm({
               />
             </Field>
           </div>
-
-          <Field
-            label="Enlace para dejar reseña en Google"
-            name="googleReviewUrl"
-            errors={errors}
-            hint="En Google Business: “Pedir reseñas” → copiar enlace. Sale en el correo de “Gracias por tu visita”."
-          >
-            <Input
-              name="googleReviewUrl"
-              defaultValue={branch?.googleReviewUrl ?? ""}
-              placeholder="https://g.page/r/..."
-            />
-          </Field>
 
           <ImageField
             carpeta="sucursales"

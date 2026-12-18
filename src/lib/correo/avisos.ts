@@ -264,15 +264,6 @@ export function avisarVentaMostrador(saleId: string) {
             parrafo(
               "Si tienes dudas sobre cómo usar algo de lo que compraste, escríbenos. Para eso estamos.",
             ),
-            // Reseña en Google: es lo que más pesa para aparecer en Maps.
-            ...(venta.branch?.googleReviewUrl
-              ? [
-                  parrafo(
-                    "¿Te gustó tu visita? Cuéntalo en Google: tu reseña ayuda a otras rizadas a encontrarnos.",
-                  ),
-                  boton("Dejar mi reseña", venta.branch.googleReviewUrl),
-                ]
-              : []),
           ].join(""),
         }),
       });

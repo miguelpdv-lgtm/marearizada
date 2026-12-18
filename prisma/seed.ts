@@ -44,8 +44,6 @@ const settings: Ajuste[] = [
   { key: "social.facebook", value: "", label: "Facebook", group: "redes", type: "URL", order: 3 },
 
   // Reservas
-  { key: "phase.bookingEnabled", value: "true", label: "Reservas en línea activas", hint: "Apagado, el botón Reservar lleva al WhatsApp del salón.", group: "fases", type: "BOOLEAN", order: 1 },
-  { key: "phase.bookingUrl", value: "", label: "Enlace externo de reservas", hint: "Solo si las reservas en línea están apagadas y se quiere mandar a otra página.", group: "fases", type: "URL", order: 2 },
   { key: "booking.minHoursAhead", value: "3", label: "Anticipación mínima (horas)", hint: "Con cuántas horas de anticipación se puede reservar en línea.", group: "fases", type: "NUMBER", order: 3 },
   { key: "booking.maxDaysAhead", value: "60", label: "Hasta cuántos días adelante", group: "fases", type: "NUMBER", order: 4 },
 ];

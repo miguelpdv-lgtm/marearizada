@@ -23,10 +23,6 @@ const schema = z.object({
   slug: z.string().min(2, "El enlace es obligatorio."),
   city: z.string().min(2, "La ciudad es obligatoria."),
   address: z.string().min(5, "La dirección es obligatoria."),
-  googleReviewUrl: z
-    .string()
-    .url("Pega el enlace completo, empezando por https://")
-    .nullable(),
 });
 
 /**
@@ -71,7 +67,6 @@ function readForm(formData: FormData) {
     mapsUrl: optionalStr(formData, "mapsUrl"),
     region: optionalStr(formData, "region"),
     postalCode: optionalStr(formData, "postalCode"),
-    googleReviewUrl: optionalStr(formData, "googleReviewUrl"),
     imageUrl: optionalStr(formData, "imageUrl"),
     description: optionalStr(formData, "description"),
     hours: optionalStr(formData, "hours"),
