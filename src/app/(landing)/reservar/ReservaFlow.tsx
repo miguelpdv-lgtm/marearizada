@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 
-import { Isotipo } from "@/components/brand/Marca";
+import { Categorias } from "@/components/brand/Categorias";
+import { agrupar, grupoServicio } from "@/lib/grupos";
 import { formatCOP } from "@/lib/format";
 import {
   crearReserva,
   obtenerDiasConCupo,
   obtenerHoras,
-  proximoCupo,
   revisarCupon,
   soltarReserva,
   type ResultadoCupon,
@@ -51,7 +51,7 @@ export type Profesional = {
 
 type Sede = { id: string; name: string; address: string; whatsapp: string | null };
 
-const PASOS = 6;
+const pasos = ["Servicio", "Día y hora", "Tus datos", "Pago"];
 /** "" = cualquiera disponible. */
 const CUALQUIERA = "";
 
@@ -62,7 +62,7 @@ const PATRONES = [
   { valor: "CRESPO", label: "Afro o coily (4A a 4C)" },
 ] as const;
 
-const DIAS_VISIBLES = 21;
+const DIAS_VISIBLES = 7;
 
 /** "2026-11-10" → { corto: "lun", numero: 10 } en hora local del día. */
 function partesDia(fecha: string) {
@@ -80,6 +80,8 @@ export function ReservaFlow({
   lineas,
   equipo,
   servicioInicial,
+  agendaInicial,
+  prueba,
   hayCupones = false,
 }: {
   hoy: string;
@@ -87,6 +89,8 @@ export function ReservaFlow({
   sede: Sede;
   lineas: Linea[];
   equipo: Profesional[];
+  agendaInicial?: string;
+  prueba: boolean;
   servicioInicial?: string;
   hayCupones?: boolean;
 }) {
@@ -96,19 +100,22 @@ export function ReservaFlow({
       ? lineas[0]
       : undefined;
 
-  const [paso, setPaso] = useState(inicial ? (servicioInicial ? 3 : 2) : 1);
+  const [paso, setPaso] = useState(servicioInicial && inicial ? 2 : 1);
+  const [agenda, setAgenda] = useState(inicial?.variante ?? lineas.find(l => l.variante === agendaInicial)?.variante ?? lineas[0].variante);
+  const [categoria, setCategoria] = useState("");
+  const [semana, setSemana] = useState(0);
+  const [intento, reintentar] = useState(0);
   const [direccion, setDireccion] = useState<"next" | "prev">("next");
   const [lineaId, setLineaId] = useState<string | null>(inicial?.id ?? null);
   const [serviceId, setServiceId] = useState<string | null>(servicioInicial && inicial ? servicioInicial : null);
-  const [staffId, setStaffId] = useState<string | null>(null);
+  const [staffId, setStaffId] = useState<string>(CUALQUIERA);
   const [dias, setDias] = useState<Record<string, number> | null>(null);
   const [dia, setDia] = useState<string | null>(null);
   const [horas, setHoras] = useState<string[] | null>(null);
   const [hora, setHora] = useState<string | null>(null);
-  const [proximos, setProximos] = useState<Record<string, { fecha: string; hora: string } | null>>({});
   const [datos, setDatos] = useState({ nombre: "", celular: "", correo: "", patron: "NO_SE", notas: "", primera: false });
   const [error, setError] = useState<{ campo?: string; texto: string } | null>(null);
-  /** Reserva creada que espera el pago (paso 6). */
+  /** Reserva creada que espera el pago (paso 4). */
   const [reserva, setReserva] = useState<Extract<ResultadoReserva, { ok: true }> | null>(null);
   const [confirmada, setConfirmada] = useState<ResumenCita | null>(null);
   const [enviando, enviar] = useTransition();
@@ -116,14 +123,24 @@ export function ReservaFlow({
   const [cuponOk, setCuponOk] = useState<Extract<ResultadoCupon, { ok: true }> | null>(null);
   const [cuponError, setCuponError] = useState<string | null>(null);
   const [revisando, revisar] = useTransition();
-  const ocupado = useRef(false);
   const titulo = useRef<HTMLHeadingElement>(null);
 
   const linea = lineas.find((l) => l.id === lineaId) ?? null;
   const servicio = linea?.servicios.find((s) => s.id === serviceId) ?? null;
-  const profesionales = servicio ? equipo.filter((p) => p.servicios.includes(servicio.id)) : [];
+  const asignados = servicio ? equipo.filter(p => p.servicios.includes(servicio.id)) : [];
+  // La agenda recurre al equipo de la sede si el servicio no tiene asignaciones.
+  const profesionales = asignados.length ? asignados : equipo;
   const profesional = staffId ? equipo.find((p) => p.id === staffId) ?? null : null;
-  const maxConsulta = Math.min(DIAS_VISIBLES, maxDias);
+  const agendas = [...new Set(lineas.map(l => l.variante))];
+  const grupos = agrupar(lineas.filter(l => l.variante === agenda)
+    .flatMap(l => l.servicios.map(s => ({ l, s }))), ({ l, s }) => grupoServicio(l.name, s.name));
+  const activo = grupos.find(g => g.nombre === categoria) ??
+    grupos.find(g => g.lista.some(({s}) => s.id === serviceId)) ??
+    grupos.find(g => g.nombre === "Cortes") ?? grupos[0];
+  const inicio = new Date(hoy + "T12:00:00Z");
+  inicio.setUTCDate(inicio.getUTCDate() + semana * DIAS_VISIBLES);
+  const desde = inicio.toISOString().slice(0, 10);
+  const maxConsulta = Math.min(DIAS_VISIBLES, maxDias - semana * DIAS_VISIBLES);
 
   const ir = useCallback((n: number, dir: "next" | "prev") => {
     setDireccion(dir);
@@ -142,59 +159,47 @@ export function ReservaFlow({
     titulo.current?.focus({ preventScroll: true });
   }, [paso]);
 
-  /** Marca la elección un instante y pasa sola a la siguiente pantalla. */
-  const elegir = (aplicar: () => void, siguiente: number) => {
-    if (ocupado.current) return;
-    ocupado.current = true;
-    aplicar();
-    window.setTimeout(() => {
-      ocupado.current = false;
-      ir(siguiente, "next");
-    }, 300);
-  };
-
-  // Próximo cupo de cada profesional, para su tarjeta.
   useEffect(() => {
-    if (paso !== 3 || !servicio) return;
-    let vivo = true;
-    Promise.all(
-      profesionales.map(async (p) => [p.id, await proximoCupo(sede.id, servicio.id, p.id, hoy)] as const),
-    ).then((pares) => vivo && setProximos(Object.fromEntries(pares)));
-    return () => {
-      vivo = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paso, servicio?.id]);
-
-  // Días con cupo para la elección actual.
-  useEffect(() => {
-    if (paso !== 4 || !servicio || staffId === null) return;
+    if (paso !== 2 || !servicio) return;
     let vivo = true;
     setDias(null);
-    obtenerDiasConCupo(sede.id, servicio.id, hoy, maxConsulta, staffId || null).then((r) => {
+    setHoras(null);
+    obtenerDiasConCupo(sede.id, servicio.id, desde, maxConsulta, staffId || null).then(r => {
       if (!vivo) return;
       setDias(r);
-      setDia((actual) => (actual && r[actual] > 0 ? actual : Object.keys(r).sort().find((f) => r[f] > 0) ?? null));
+      setDia(actual => actual && r[actual] ? actual : Object.keys(r).sort().find(f => r[f] > 0) ?? null);
+    }).catch(() => {
+      if (vivo) setError({ texto: "No pudimos consultar la agenda." });
     });
-    return () => {
-      vivo = false;
-    };
-  }, [paso, servicio, staffId, sede.id, hoy, maxConsulta]);
+    return () => { vivo = false; };
+  }, [paso, servicio, staffId, sede.id, desde, maxConsulta, intento]);
 
-  // Horas del día elegido.
   useEffect(() => {
-    if (paso !== 4 || !servicio || !dia || staffId === null) return;
+    if (paso !== 2 || !servicio || !dia || !dias?.[dia]) return;
     let vivo = true;
     setHoras(null);
-    obtenerHoras(sede.id, servicio.id, dia, staffId || null).then((r) => vivo && setHoras(r));
-    return () => {
-      vivo = false;
-    };
-  }, [paso, servicio, dia, staffId, sede.id]);
+    obtenerHoras(sede.id, servicio.id, dia, staffId || null).then(r => {
+      if (!vivo) return;
+      setHoras(r);
+      setHora(h => h && r.includes(h) ? h : null);
+    }).catch(() => {
+      if (vivo) setError({ texto: "No pudimos consultar los horarios." });
+    });
+    return () => { vivo = false; };
+  }, [paso, servicio, dia, dias, staffId, sede.id]);
+
+  function cambiarSemana(n: number) {
+    setSemana(n);
+    setDia(null);
+    setHora(null);
+    setHoras(null);
+    setDias(null);
+    setError(null);
+  }
 
   const reservar = (e: FormEvent) => {
     e.preventDefault();
-    if (!servicio || !dia || !hora || staffId === null) return;
+    if (!servicio || !dia || !hora) return;
     setError(null);
     enviar(async () => {
       const r = await crearReserva({
@@ -214,7 +219,7 @@ export function ReservaFlow({
       if (r.ok) {
         if (r.pago) {
           setReserva(r);
-          ir(6, "next");
+          ir(4, "next");
         } else setConfirmada(r.resumen);
         return;
       }
@@ -225,7 +230,7 @@ export function ReservaFlow({
       }
       if (r.error.startsWith("Justo acaban de tomar")) {
         setHora(null);
-        ir(4, "prev");
+        ir(2, "prev");
       }
       setError({ campo: r.campo, texto: r.error });
     });
@@ -237,7 +242,7 @@ export function ReservaFlow({
       void soltarReserva(reserva.codigo, reserva.token);
       if (reserva.pago && new Date(reserva.pago.venceEn) <= new Date()) {
         setHora(null);
-        n = Math.min(n, 4);
+        n = Math.min(n, 2);
       }
     }
     setReserva(null);
@@ -247,241 +252,93 @@ export function ReservaFlow({
   const reiniciar = () => {
     setReserva(null);
     setConfirmada(null);
+    setCuponError(null);
     setLineaId(lineas.length === 1 ? lineas[0].id : null);
     setServiceId(null);
-    setStaffId(null);
+    setStaffId(CUALQUIERA);
     setDia(null);
     setHora(null);
     setDatos({ nombre: "", celular: "", correo: "", patron: "NO_SE", notas: "", primera: false });
     setCupon({ abierto: false, texto: "" });
     setCuponOk(null);
-    ir(lineas.length === 1 ? 2 : 1, "prev");
+    cambiarSemana(0);
+    ir(1, "prev");
   };
 
-  /* --- Rastro: lo elegido, tocable para volver a ese paso ------------------ */
-  const rastro: { paso: number; contenido: React.ReactNode; label: string }[] = [];
-  if (linea && paso > 1 && lineas.length > 1)
-    rastro.push({ paso: 1, label: linea.name, contenido: <><Isotipo variante={linea.variante} /><span>{linea.name}</span></> });
-  if (servicio && paso > 2) rastro.push({ paso: 2, label: servicio.name, contenido: <span>{servicio.name}</span> });
-  if (staffId !== null && paso > 3)
-    rastro.push({
-      paso: 3,
-      label: profesional?.name ?? "Cualquiera disponible",
-      contenido: profesional ? (
-        <>
-          {profesional.imageUrl && <img src={profesional.imageUrl} alt="" />}
-          <span>{profesional.name}</span>
-        </>
-      ) : (
-        <span>Cualquiera disponible</span>
-      ),
-    });
-  if (dia && hora && paso > 4)
-    rastro.push({ paso: 4, label: "Día y hora", contenido: <span>{capital(etiquetaFecha(dia))} · {hora12(hora)}</span> });
-
   const errorDe = (campo: string) => (error?.campo === campo ? error.texto : null);
+  const precio = servicio && (cuponOk?.precioFinal ?? servicio.promo?.precioFinal ?? servicio.price);
+  const listo = paso === 1 ? !!servicio : !!(dia && hora && dias?.[dia] && horas?.includes(hora));
 
   return (
-    <div className={`rf${linea?.variante === "nails" ? " rf--nails" : ""}`}>
+    <div className={`rf rf-booking${agenda === "nails" ? " rf--nails" : ""}`}>
       <div className="rf-wrap">
         <div className="rf-bar">
-          {paso > 1 && !(paso === 2 && lineas.length === 1) && (
-            <button
-              type="button"
-              className="rf-back"
-              onClick={() => (paso === 6 ? salirDelPago(5) : ir(paso - 1, "prev"))}
-            >
-              Anterior
-            </button>
-          )}
-          <span className="rf-count">
-            Paso {paso} de {PASOS}
-          </span>
+          {paso > 1 && <button type="button" className="rf-back" disabled={enviando}
+            onClick={() => paso === 4 ? salirDelPago(3) : ir(paso - 1, "prev")}>Anterior</button>}
+          <span className="rf-count">Paso {paso} de {pasos.length} · {pasos[paso - 1]}</span>
         </div>
-        <div className="rf-tide" aria-hidden="true">
-          <i style={{ width: `calc(${(paso / PASOS) * 100}% + 40px)` }} />
-        </div>
-        {rastro.length > 0 && (
-          <nav className="rf-trail" aria-label="Lo que elegiste">
-            {rastro.map((r) => (
-              <button
-                key={r.paso}
-                type="button"
-                onClick={() => (paso === 6 ? salirDelPago(r.paso) : ir(r.paso, "prev"))}
-                aria-label={`Cambiar: ${r.label}`}
-              >
-                {r.contenido}
-              </button>
-            ))}
-          </nav>
-        )}
-
+        <ol className="booking-progress">
+          {pasos.map((nombre,i) => <li key={nombre} aria-current={paso === i+1 ? "step" : undefined}>
+            <button type="button" disabled={i+1 >= paso || enviando}
+              onClick={() => paso === 4 ? salirDelPago(i+1) : ir(i+1,"prev")}>{nombre}</button>
+          </li>)}
+        </ol>
+        <div className={`booking-grid booking-step-${paso}`}>
         <section key={paso} className={`rf-screen ${direccion === "prev" ? "rf-in-prev" : "rf-in-next"}`} aria-live="polite">
-          {paso === 1 && (
-            <>
-              <h1 ref={titulo} tabIndex={-1}>¿Qué te gustaría cuidar hoy?</h1>
-              <p className="rf-lead">Elige una línea de servicio. Después verás opciones, profesionales y horarios disponibles en la agenda.</p>
+          {paso === 1 && <>
+            <h1 ref={titulo} tabIndex={-1}>Elige tu servicio</h1>
+            {agendas.length > 1 && <div className="booking-agendas">
+              {agendas.map(a => <button type="button" key={a} aria-pressed={agenda === a}
+                onClick={() => {
+                  if (agenda === a) return;
+                  setAgenda(a); setCategoria(""); setServiceId(null); setLineaId(null);
+                  setCuponOk(null); setStaffId(CUALQUIERA); cambiarSemana(0);
+                }}>{a === "salon" ? "Salón" : "Nails"}</button>)}
+            </div>}
+            <div className="booking-services">
+              <Categorias grupos={grupos.map(g => ({ nombre: g.nombre, cantidad: g.lista.length }))}
+                activa={activo.nombre} elegir={setCategoria} />
               <div className="rf-choices">
-                {lineas.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    className={`rf-choice rf-choice--line rf-choice--${l.variante}`}
-                    aria-pressed={lineaId === l.id}
-                    onClick={() =>
-                      elegir(() => {
-                        if (lineaId !== l.id) {
-                          setLineaId(l.id);
-                          setServiceId(null);
-                          setStaffId(null);
-                          setDia(null);
-                          setHora(null);
-                        }
-                      }, 2)
-                    }
-                  >
-                    <Isotipo variante={l.variante} />
-                    <span>
-                      <b>{l.name}</b>
-                      {l.description && <small>{l.description}</small>}
+                {activo.lista.map(({ l,s }) => <button key={s.id} type="button" className="rf-choice"
+                  aria-pressed={serviceId === s.id} onClick={() => {
+                    if (serviceId === s.id) return;
+                    setLineaId(l.id); setServiceId(s.id); setStaffId(CUALQUIERA);
+                    setCupon({ abierto: false, texto: "" }); setCuponOk(null); setCuponError(null); cambiarSemana(0);
+                  }}>
+                  <span><b>{s.name}</b>{s.tagline && <small>{s.tagline}</small>}
+                    <span className="rf-meta">{s.durationMin} min
+                      {!s.hidePrice && s.price > 0 && <> · {s.priceFrom && "Desde "}{s.promo && <s>{formatCOP(s.price)}</s>} {formatCOP(s.promo?.precioFinal ?? s.price)} {s.promo?.etiqueta}</>}
                     </span>
-                    <i className="rf-go" aria-hidden="true" />
-                  </button>
-                ))}
+                  </span>
+                  <span className="booking-radio" aria-hidden="true">{serviceId === s.id ? "✓" : ""}</span>
+                </button>)}
               </div>
-            </>
-          )}
+            </div>
+          </>}
 
-          {paso === 2 && linea && (
-            <>
-              <h1 ref={titulo} tabIndex={-1}>Elige el servicio</h1>
-              <div className="rf-choices">
-                {linea.servicios.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className="rf-choice"
-                    aria-pressed={serviceId === s.id}
-                    onClick={() =>
-                      elegir(() => {
-                        if (serviceId !== s.id) {
-                          setServiceId(s.id);
-                          setCuponOk(null);
-                          setCuponError(null);
-                          setStaffId(null);
-                          setDia(null);
-                          setHora(null);
-                        }
-                      }, 3)
-                    }
-                  >
-                    <span>
-                      <b>{s.name}</b>
-                      {s.tagline && <small>{s.tagline}</small>}
-                      <span className="rf-meta">
-                        {s.durationMin} min aprox.
-                        {!s.hidePrice && s.price > 0 && (
-                          <>
-                            {" · "}
-                            {s.promo ? (
-                              <>
-                                <s className="rf-old">{formatCOP(s.price)}</s> {s.priceFrom ? "Desde " : ""}{formatCOP(s.promo.precioFinal)}{" "}
-                                <span className="rf-promo">{s.promo.etiqueta}</span>
-                              </>
-                            ) : (
-                              `${s.priceFrom ? "Desde " : ""}${formatCOP(s.price)}`
-                            )}
-                          </>
-                        )}
-                      </span>
-                    </span>
-                    <i className="rf-go" aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {paso === 3 && servicio && linea && (
-            <>
-              <h1 ref={titulo} tabIndex={-1}>¿Con quién quieres tu cita?</h1>
-              {profesionales.length === 0 ? (
-                <p className="rf-empty">Por ahora nadie del equipo tiene este servicio en su agenda. Escríbenos por WhatsApp y lo coordinamos.</p>
-              ) : (
-                <div className="rf-pros">
-                  {profesionales.map((p) => {
-                    const prox = proximos[p.id];
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        className="rf-pro"
-                        aria-pressed={staffId === p.id}
-                        onClick={() =>
-                          elegir(() => {
-                            if (staffId !== p.id) {
-                              setStaffId(p.id);
-                              setHora(null);
-                            }
-                          }, 4)
-                        }
-                      >
-                        {p.imageUrl ? (
-                          <img src={p.imageUrl} alt={`Foto de ${p.name}`} />
-                        ) : (
-                          <span className="rf-sinfoto" aria-hidden="true">{p.name.charAt(0)}</span>
-                        )}
-                        <span className="rf-cap">
-                          <b>{p.name}</b>
-                          <small>{p.specialty}</small>
-                          {p.id in proximos && (
-                            <span className="rf-meta">
-                              {prox ? `Próximo cupo: ${partesDia(prox.fecha).corto} ${partesDia(prox.fecha).numero} · ${hora12(prox.hora)}` : "Sin cupos próximos"}
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                    );
-                  })}
-                  {profesionales.length > 1 && (
-                    <button
-                      type="button"
-                      className="rf-pro rf-pro--any"
-                      aria-pressed={staffId === CUALQUIERA}
-                      onClick={() =>
-                        elegir(() => {
-                          if (staffId !== CUALQUIERA) {
-                            setStaffId(CUALQUIERA);
-                            setHora(null);
-                          }
-                        }, 4)
-                      }
-                    >
-                      <Isotipo variante={linea.variante} />
-                      <span>
-                        <b>Cualquiera disponible</b>
-                        <small>Ves todos los horarios del salón</small>
-                      </span>
-                    </button>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-
-          {paso === 4 && servicio && staffId !== null && (
+          {paso === 2 && servicio && (
             <>
               <h1 ref={titulo} tabIndex={-1}>Elige día y hora</h1>
-              <p className="rf-lead">
-                Horarios libres de {profesional ? profesional.name : "todo el equipo"} para{" "}
-                {servicio.name.toLowerCase()}, unos {servicio.durationMin} minutos.
-              </p>
-              {error && !error.campo && <p className="rf-err">{error.texto}</p>}
+              <label className="rf-field">Profesional
+                <select className="rf-input" value={staffId} onChange={e => {
+                  setStaffId(e.target.value); cambiarSemana(0);
+                }}>
+                  <option value="">Cualquiera disponible</option>
+                  {profesionales.map(p => <option key={p.id} value={p.id}>{p.name}{p.specialty && " · " + p.specialty}</option>)}
+                </select>
+              </label>
+              <p className="rf-lead">Horarios en hora de Colombia.</p>
+              <div className="booking-week">
+                <button type="button" disabled={!semana} onClick={() => cambiarSemana(semana-1)} aria-label="Semana anterior">←</button>
+                <strong>{capital(etiquetaFecha(desde))}</strong>
+                <button type="button" disabled={(semana+1)*7 >= maxDias} onClick={() => cambiarSemana(semana+1)} aria-label="Semana siguiente">→</button>
+              </div>
+              {error && !error.campo && <p className="rf-err">{error.texto} <button type="button" onClick={() => { setError(null); reintentar(i => i+1); }}>Reintentar</button></p>}
               {dias === null ? (
                 <p className="rf-loading">Buscando los días con cupo…</p>
               ) : Object.values(dias).every((n) => n === 0) ? (
                 <p className="rf-empty">
-                  No hay cupos en las próximas {maxConsulta} días. Prueba con otra profesional o escríbenos por WhatsApp.
+                  No hay cupos en estas fechas. Prueba otra semana o cambia de profesional.
                 </p>
               ) : (
                 <>
@@ -500,6 +357,8 @@ export function ReservaFlow({
                             disabled={n === 0}
                             aria-label={`${capital(etiquetaFecha(f))}, ${n ? `${n} cupos` : "sin cupos"}`}
                             onClick={() => {
+                              if (dia === f) return;
+                              setHoras(null);
                               setDia(f);
                               setHora(null);
                             }}
@@ -536,7 +395,7 @@ export function ReservaFlow({
                                     type="button"
                                     className="rf-slot"
                                     aria-pressed={hora === h}
-                                    onClick={() => elegir(() => setHora(h), 5)}
+                                    onClick={() => setHora(h)}
                                   >
                                     {hora12(h)}
                                   </button>
@@ -552,19 +411,10 @@ export function ReservaFlow({
             </>
           )}
 
-          {paso === 5 && servicio && dia && hora && (
+          {paso === 3 && servicio && dia && hora && (
             <>
               <h1 ref={titulo} tabIndex={-1}>Tus datos</h1>
-              <div className="rf-recap">
-                {profesional?.imageUrl ? <img src={profesional.imageUrl} alt="" /> : <Isotipo variante={linea?.variante ?? "salon"} />}
-                <span>
-                  <b>{servicio.name}</b>
-                  <span>
-                    {profesional ? `${profesional.name} · ` : ""}
-                    {capital(etiquetaFecha(dia))} · {hora12(hora)}
-                  </span>
-                </span>
-              </div>
+              {prueba && <p className="rf-note">Pago en modo de prueba. Al continuar se apartará un horario en la agenda, sin cobro real.</p>}
               <form className="rf-form" onSubmit={reservar} noValidate>
                 <div className="rf-field rf-full">
                   <label htmlFor="rf-nombre">Nombre y apellido</label>
@@ -725,7 +575,7 @@ export function ReservaFlow({
             </>
           )}
 
-          {paso === 6 && reserva?.pago && (
+          {paso === 4 && reserva?.pago && (
             <PagoAbono
               codigo={reserva.codigo}
               token={reserva.token}
@@ -736,10 +586,26 @@ export function ReservaFlow({
                 setReserva(null);
                 setConfirmada(r);
               }}
-              onVolver={() => salirDelPago(5)}
+              onVolver={() => salirDelPago(3)}
             />
           )}
         </section>
+        {paso < 4 && <aside className="booking-summary" aria-label="Resumen de la cita">
+          <h2>Tu cita</h2>
+          <p className="booking-location">{sede.name} · {sede.address}</p>
+          <div aria-live="polite">
+            {servicio ? <>
+              <b>{servicio.name}</b>
+              <p>{servicio.durationMin} min{paso > 1 && " · " + (profesional?.name ?? "Cualquiera disponible")}</p>
+              {paso > 1 && dia && hora && <p>{capital(etiquetaFecha(dia))} · {hora12(hora)}</p>}
+              {!servicio.hidePrice && precio != null && precio > 0 && <strong>{servicio.priceFrom && "Desde "}{formatCOP(precio)}</strong>}
+            </> : <p>Selecciona un servicio para consultar horarios.</p>}
+          </div>
+          {paso < 3 && <button type="button" className="shop-main" disabled={!listo} onClick={() => ir(paso+1,"next")}>
+            {paso === 1 ? "Ver horarios" : "Continuar"}
+          </button>}
+        </aside>}
+        </div>
       </div>
 
       {confirmada && <TarjetaConfirmada resumen={confirmada} onOtra={reiniciar} />}

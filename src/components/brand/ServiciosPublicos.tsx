@@ -2,77 +2,27 @@ import Link from "next/link";
 
 import { IconFlecha, IconReservas } from "@/components/ui/icons";
 import { OlasDecorativas } from "@/components/brand/OlasDecorativas";
-import {
-  descripcionPublica,
-  imagenServicio,
-  rutaReserva,
-  rutaServicio,
-  textoPrecio,
-  type AgendaPublica,
-  type ServicioPublico,
-} from "@/lib/servicios-publicos";
+import { imagenServicio, descripcionPublica, rutaReserva, rutaServicio, textoPrecio, type AgendaPublica, type ServicioPublico } from "@/lib/servicios-publicos";
+import { grupoServicio } from "@/lib/grupos";
+import { Catalogo } from "./Catalogo";
 
-export function ServiciosPublicos({
-  servicios,
-  agenda,
-  titulo,
-  descripcion,
-}: {
-  servicios: ServicioPublico[];
-  agenda: AgendaPublica;
-  titulo: string;
-  descripcion: string;
+export function ServiciosPublicos({ servicios, agenda, titulo, descripcion }: {
+  servicios: ServicioPublico[]; agenda: AgendaPublica; titulo: string; descripcion: string;
 }) {
-  const grupos = servicios.reduce<{ nombre: string; slug: string; servicios: ServicioPublico[] }[]>((acc, servicio) => {
-    let grupo = acc.find((item) => item.slug === servicio.category.slug);
-    if (!grupo) {
-      grupo = { nombre: servicio.category.name, slug: servicio.category.slug, servicios: [] };
-      acc.push(grupo);
-    }
-    grupo.servicios.push(servicio);
-    return acc;
-  }, []);
-
-  return <section className={`home-service-catalog home-service-catalog--${agenda.toLowerCase()}`}>
-    <OlasDecorativas tono={agenda === "NAILS" ? "nails" : "salon"} />
-    <div className="home-wrap">
-      <p className="home-subtitle">{agenda === "NAILS" ? "Cuidado, color y detalle" : "Un plan para tu patrón"}</p>
-      <h1>{titulo}</h1>
-      <p className="home-service-catalog-intro">{descripcion}</p>
-      {grupos.length ? grupos.map((grupo) => <section className="home-service-group" key={grupo.slug} aria-labelledby={`grupo-${grupo.slug}`}>
-        {grupos.length > 1 && <h2 id={`grupo-${grupo.slug}`}>{grupo.nombre}</h2>}
-        <ul className="home-public-service-grid">
-          {grupo.servicios.map((servicio) => {
-            const detalle = rutaServicio(servicio, agenda);
-            const resumen = descripcionPublica(servicio);
-            const precio = textoPrecio(servicio);
-            return <li key={servicio.id}>
-              <article className="home-public-service">
-                <Link className="home-public-service-image" href={detalle} aria-label={`Conocer ${servicio.name}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- Las imágenes de servicios se administran desde Supabase. */}
-                  <img src={imagenServicio(servicio, agenda, grupo.servicios.indexOf(servicio))} alt="" loading="lazy" />
-                </Link>
-                <div className="home-public-service-copy">
-                  <p className="home-public-service-category">{grupo.nombre}</p>
-                  <h3><Link href={detalle}>{servicio.name}</Link></h3>
-                  {resumen && <p className="home-public-service-description">{resumen}</p>}
-                  <p className="home-public-service-meta">
-                    <span>{servicio.durationMin} min aprox.</span>
-                    {precio && <><span aria-hidden="true">·</span><strong>{precio}</strong></>}
-                  </p>
-                  <div className="home-public-service-actions">
-                    <Link className="home-public-service-detail" href={detalle}>Ver servicio <IconFlecha className="home-button-icon" /></Link>
-                    <Link className="home-public-service-book" href={rutaReserva(servicio)} aria-label={`Agendar ${servicio.name}`}><IconReservas className="home-button-icon" /> Agendar</Link>
-                  </div>
-                </div>
-              </article>
-            </li>;
-          })}
-        </ul>
-      </section>) : <p className="home-nails-empty">Estamos actualizando la carta. Vuelve pronto para ver los servicios disponibles.</p>}
-      <Link className="home-text-link" href={agenda === "NAILS" ? "/nails" : "/#servicios"}>Volver a {agenda === "NAILS" ? "Nails" : "Marea Rizada"}</Link>
-    </div>
-  </section>;
+  const nails = agenda === "NAILS";
+  return <>
+    <section className={`home-brand-banner mini-hero home-brand-banner--${nails ? "nails" : "salon"}`}>
+      <div className="home-wrap home-brand-banner-copy">
+        <p className="home-subtitle">Marea Rizada · {nails ? "Nails" : "Salón"}</p>
+        <h1>{titulo}</h1><p>{descripcion}</p>
+      </div>
+    </section>
+    {servicios.length ? <Catalogo filas={servicios.map(s => ({
+      id: s.id, nombre: s.name, grupo: grupoServicio(s.category.name, s.name),
+      meta: s.durationMin + " min aprox.", precio: textoPrecio(s),
+      descripcion: descripcionPublica(s), detalle: rutaServicio(s, agenda), reserva: rutaReserva(s),
+    }))} /> : <p className="home-nails-empty">Estamos actualizando la carta de servicios.</p>}
+  </>;
 }
 
 export function ServicioDetallePublico({

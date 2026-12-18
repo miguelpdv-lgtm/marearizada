@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- The prototype supplies exact local image assets and crops. */
 import type { CSSProperties } from "react";
 import { getMediaSlots } from "@/lib/site";
+import { BotonCarrito } from "@/components/brand/Carrito";
 import Link from "next/link";
 
 import { prepararIntro } from "@/lib/marea/prepararIntro";
@@ -33,7 +34,7 @@ const preguntas = [
   ["¿Puedo venir si estoy dejando de alisarme?", "Sí. Podemos ayudarte a cuidar la transición y decidir contigo cuánto cortar en cada visita."],
   ["¿Cómo reservo mi cita?", "Elige el servicio, la profesional, el día y la hora desde nuestra agenda. Allí verás la disponibilidad actual."],
 ] as const;
-const enlaces = [["Servicios", "/servicios"], ["El método", "/#metodo"], ["Nails", "/nails"], ["Shop", "/shop"]] as const;
+const enlaces = [["Servicios", "/servicios"], ["Nails", "/nails"], ["Shop", "/shop"]] as const;
 const capas = [
   ["b064e9f24d3d52ca.svg", "2109b8f065df09e8.svg", "24d8ef8e9a9ff5d8.svg", "3fef00c13424fca3.svg"],
   ["072dcf49a2bd929a.svg", "83cb1f0a2c0c851d.svg", "cfd4a488e6d529bd.svg", "aef6405c5357c569.svg"],
@@ -89,7 +90,7 @@ export default async function Portada() {
           </nav>
           <div className="home-nav-actions">
             <Link className="home-button home-button--outline" href="/reservar"><IconReservas className="home-button-icon" />Agendar cita</Link>
-            <MenuMovil enlaces={enlaces} />
+            <BotonCarrito /><MenuMovil enlaces={enlaces} />
           </div>
         </div>
       </header>

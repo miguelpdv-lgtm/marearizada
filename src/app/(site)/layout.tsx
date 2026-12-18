@@ -1,3 +1,4 @@
+import { Carrito } from "@/components/brand/Carrito";
 import type { Metadata } from "next";
 
 import { Footer } from "@/components/site/Footer";
@@ -56,7 +57,7 @@ export default async function SiteLayout({
       >
         Saltar al contenido
       </a>
-      <Header bookingHref="/reservar" bookingExternal={false} />
+      <Carrito><Header bookingHref="/reservar" bookingExternal={false} /></Carrito>
       <main id="contenido">{children}</main>
       <Footer />
       <MareaVivo />

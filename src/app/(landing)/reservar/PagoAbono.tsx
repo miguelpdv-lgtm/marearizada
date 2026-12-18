@@ -182,11 +182,11 @@ export function PagoAbono({
           disabled={ocupado || !pago.pasarela}
           onClick={pagar}
         >
-          {ocupado ? "Preparando el pago…" : `Pagar ${formatCOP(monto)}`}
+          {ocupado ? "Preparando el pago…" : `${pago.pasarela === "PRUEBA" ? "Simular pago de" : "Pagar"} ${formatCOP(monto)}`}
         </button>
       )}
       <p className="rf-fine" style={{ marginTop: 14 }}>
-        Pagas con tarjeta, PSE o Nequi en la pasarela segura. Para cancelar después, escríbenos.{" "}
+        {pago.pasarela === "PRUEBA" ? "Modo de prueba. No se realizará ningún cobro." : "Para cancelar después, escríbenos."}{" "}
         <button type="button" className="rf-link" onClick={onVolver}>
           Cambiar algo de la cita
         </button>

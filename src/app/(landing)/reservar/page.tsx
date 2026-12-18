@@ -20,9 +20,9 @@ export const metadata: Metadata = {
 export default async function ReservarPage({
   searchParams,
 }: {
-  searchParams: Promise<{ servicio?: string }>;
+  searchParams: Promise<{ servicio?: string; agenda?: string }>;
 }) {
-  const { servicio: servicioInicial } = await searchParams;
+  const { servicio: servicioInicial, agenda } = await searchParams;
   const settings = await getSettings();
 
   const [sede, categorias, equipo, promociones] = await Promise.all([
@@ -101,8 +101,11 @@ export default async function ReservarPage({
 
   return (
     <ReservaFlow
+      key={servicioInicial || agenda || "inicio"}
       hoy={hoyBogota()}
       maxDias={Number(settings.get("booking.maxDaysAhead", "60")) || 60}
+      prueba={pasarelaActiva() === "PRUEBA"}
+      agendaInicial={agenda}
       servicioInicial={servicioInicial}
       hayCupones={hayCupones}
       sede={{
@@ -113,7 +116,7 @@ export default async function ReservarPage({
       }}
       lineas={lineas}
       equipo={equipo
-        .filter((p) => !p.branchId || p.branchId === sede.id)
+        .filter((p) => p.branchId === sede.id)
         .map((p) => ({
           id: p.id,
           name: p.name,

@@ -1,3 +1,4 @@
+import { BotonCarrito } from "@/components/brand/Carrito";
 /**
  * Sprite del isotipo y cabecera del sitio público. Es la misma de la landing:
  * marca a la izquierda, enlaces a las secciones de la portada y el botón de
@@ -36,7 +37,6 @@ export function SpriteMarca() {
 const SECCIONES = [
   { label: "Tu patrón", hash: "patron" },
   { label: "Servicios", hash: "servicios" },
-  { label: "Método", hash: "metodo" },
   { label: "Shop y Nails", hash: "familia" },
   { label: "Preguntas", hash: "preguntas" },
 ];
@@ -75,6 +75,7 @@ export function Header({
           >
             Reservar
           </a>
+          <BotonCarrito />
         </nav>
       </div>
     </header>
