@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- The prototype supplies exact local image assets and crops. */
 import type { CSSProperties } from "react";
+import { getMediaSlots } from "@/lib/site";
 import Link from "next/link";
 
 import { prepararIntro } from "@/lib/marea/prepararIntro";
@@ -63,7 +64,16 @@ function Isotipo({ archivo = "1e1e4b4c5c71ff91.svg" }: { archivo?: string }) {
 export const dynamic = "force-dynamic";
 
 export default async function Portada() {
-  const servicios = (await getServiciosPublicos("SALON")).slice(0, 4);
+  const [catalogo, medios] = await Promise.all([
+    getServiciosPublicos("SALON"),
+    getMediaSlots().catch((error) => {
+      console.error("No se pudieron leer las fotos de portada", error);
+      return null;
+    }),
+  ]);
+  const servicios = catalogo.slice(0, 4);
+  const foto = (nombre: string) =>
+    medios?.get(`portada.${nombre}`)?.url || assets + nombre + ".png";
   return (
     <div className="marea-home" id="inicio">
       <script dangerouslySetInnerHTML={{ __html: prepararIntro }} />
@@ -86,7 +96,7 @@ export default async function Portada() {
 
       <main id="contenido">
         <section className="home-hero" aria-labelledby="titulo">
-          <img className="home-facade" src={assets + "fachada.png"} alt="Fachada y mural del salón Marea Rizada" fetchPriority="high" />
+          <img className="home-facade" src={foto("fachada")} alt="Fachada y mural del salón Marea Rizada" fetchPriority="high" />
           <div className="home-wrap home-hero-content">
             <h1 id="titulo">Tu pelo.<br />Tus rizos.</h1>
             <p>Salón de ondas, rizos y crespos. Diagnóstico y cuidado del 2A al 4C.</p>
@@ -133,10 +143,10 @@ export default async function Portada() {
             </header>
             <div className="home-method-images">
               <figure className="home-method-pair">
-                <div><img src={assets + "antes.png"} alt="Cabello seccionado antes del corte en seco" loading="lazy" /><span>Antes · En seco</span></div>
-                <div><img src={assets + "despues.png"} alt="Rizos definidos después del servicio" loading="lazy" /><span>Después · Definido</span></div>
+                <div><img src={foto("antes")} alt="Cabello seccionado antes del corte en seco" loading="lazy" /><span>Antes · En seco</span></div>
+                <div><img src={foto("despues")} alt="Rizos definidos después del servicio" loading="lazy" /><span>Después · Definido</span></div>
               </figure>
-              <Comparador antes={assets + "antes.png"} despues={assets + "despues.png"} control={assets + "0439d8375585fe92.svg"} />
+              <Comparador antes={foto("antes")} despues={foto("despues")} control={assets + "0439d8375585fe92.svg"} />
             </div>
             <div className="home-method-body">
               <ol className="home-steps">
@@ -173,7 +183,7 @@ export default async function Portada() {
               {familia.map(([tipo, nombre, descripcion, cuenta, marca]) => (
                 <li key={tipo} id={tipo}>
                   <div className={"home-family-card home-family-card--" + tipo}>
-                    <img className="home-card-photo" src={assets + tipo + ".png"} alt="" loading="lazy" />
+                    <img className="home-card-photo" src={foto(tipo)} alt="" loading="lazy" />
                     <div className="home-family-copy">
                       <Isotipo archivo={marca} />
                       <div><h3>{nombre}</h3><p>{descripcion}</p></div>
@@ -220,7 +230,7 @@ export default async function Portada() {
           <div><p>© {new Date().getFullYear()} Marea Rizada · Expertos en salud capilar</p>
             <nav aria-label="Enlaces del pie de página">
               <span>{familia.map(([, , , cuenta], i) => <a key={cuenta} href={`https://instagram.com/${cuenta}`} {...externa}>{["Instagram", "Shop", "Nails"][i]}</a>)}</span>
-              <span><Link href="/reservar/cambiar">Cambiar mi cita</Link><Link href="/legal/terminos">Términos</Link><Link href="/legal/privacidad">Datos personales</Link></span>
+              <span><Link href="/reservar/cambiar">Cambiar mi cita</Link><Link href="/legal/terminos">Términos</Link><Link href="/legal/privacidad">Datos personales</Link><Link href="/admin" prefetch={false}>Acceso del equipo</Link></span>
             </nav>
           </div>
         </div>

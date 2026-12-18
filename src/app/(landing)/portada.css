@@ -193,6 +193,9 @@ html.mr-intro-running .home-brand .home-mark { visibility: hidden; }
 .home-footer-body { background: var(--home-footer); min-height: 120px; display: grid; align-items: center; padding-inline: var(--home-gutter); }
 .home-footer-body > div { width: min(100%, var(--home-narrow)); margin-inline: auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .home-footer-body nav, .home-footer-body nav span { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 600; }
+.home-footer-body { padding-block: 24px; }
+.home-footer-body nav span { justify-content: center; }
+.home-footer-body a { display: inline-flex; align-items: center; min-height: 36px; }
 .home-footer-body a:hover { text-decoration: underline; }
 
 @media (max-width: 1359px) {

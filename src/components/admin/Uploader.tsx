@@ -47,12 +47,14 @@ export function Uploader({
   carpeta,
   onSubido,
   compacto = false,
+  soloImagen = false,
 }: {
   /** Subcarpeta dentro del bucket: servicios, productos, equipo… */
   carpeta: string;
   /** Recibe la URL pública ya lista para guardar. */
   onSubido: (url: string) => void;
   compacto?: boolean;
+  soloImagen?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [estado, setEstado] = useState<"listo" | "subiendo">("listo");
@@ -65,6 +67,11 @@ export function Uploader({
       if (!archivo) return;
 
       setError(null);
+
+      if (soloImagen && !archivo.type.startsWith("image/")) {
+        setError("Elige una imagen para este espacio.");
+        return;
+      }
 
       if (archivo.size > MAXIMO) {
         setError(
@@ -99,7 +106,7 @@ export function Uploader({
         if (inputRef.current) inputRef.current.value = "";
       }
     },
-    [carpeta, onSubido],
+    [carpeta, onSubido, soloImagen],
   );
 
   const subiendo = estado === "subiendo";
@@ -164,7 +171,7 @@ export function Uploader({
       <input
         ref={inputRef}
         type="file"
-        accept={ACEPTA}
+        accept={soloImagen ? ACEPTA.split(",video/")[0] : ACEPTA}
         className="hidden"
         onChange={(e) => void manejar(e.target.files?.[0])}
       />

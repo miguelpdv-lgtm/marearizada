@@ -20,7 +20,7 @@ export default async function LoginPage({
       {/* Panel izquierdo: la fachada del salón bajo una capa de abismo y la marea. */}
       <div className="relative hidden flex-col justify-between overflow-hidden bg-[#0f3236] p-12 lg:flex">
         <Image
-          src="/assets/fachada.jpg"
+          src="/landing/figma/fachada.png"
           alt=""
           fill
           sizes="50vw"
@@ -49,7 +49,7 @@ export default async function LoginPage({
       </div>
 
       {/* Panel derecho: formulario */}
-      <div className="flex items-center justify-center px-6 py-16 sm:px-12">
+      <div className="flex items-center justify-center px-5 py-8 sm:px-12 sm:py-12">
         <div className="w-full max-w-sm">
           <div className="flex items-center gap-3 lg:hidden">
             <Isotipo className="h-11 w-11" />
@@ -71,7 +71,7 @@ export default async function LoginPage({
 
           <Link
             href="/"
-            className="mt-6 inline-block text-[11px] tracking-[0.14em] text-muted uppercase hover:text-[#1c6f75]"
+            className="mt-4 inline-flex min-h-11 items-center text-xs tracking-[0.14em] text-muted uppercase hover:text-[#1c6f75]"
           >
             ← Volver al sitio
           </Link>

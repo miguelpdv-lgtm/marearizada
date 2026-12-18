@@ -13,6 +13,7 @@ export default async function MediaAdminPage() {
     orderBy: { order: "asc" },
   });
 
+  const uploads = storageConfigurado();
   const filled = slots.filter((s) => s.url).length;
 
   // Agrupa por sección conservando el orden del diseño.
@@ -25,19 +26,8 @@ export default async function MediaAdminPage() {
     <>
       <PageHeader
         title="Espacios de medios"
-        description="Los videos y fotografías marcados en el diseño. Sube el archivo y el sitio reemplaza el marcador por el material real."
+        description="Guarda cada foto por separado. Para recuperar la imagen original de la portada, vacía el campo y guarda el cambio."
       />
-
-      {!storageConfigurado() && (
-        <div className="mb-6 border border-red-200 bg-red-50 px-5 py-4">
-          <p className="text-sm text-red-700">
-            <strong>La subida de archivos está desactivada.</strong> Falta{" "}
-            <span className="font-mono">SUPABASE_SERVICE_ROLE_KEY</span> en el
-            archivo <span className="font-mono">.env</span>. Mientras tanto
-            puedes seguir pegando URLs externas.
-          </p>
-        </div>
-      )}
 
       <div className="mb-8 flex flex-wrap items-center gap-4 border border-stone/70 bg-white px-6 py-5">
         <div>
@@ -51,9 +41,9 @@ export default async function MediaAdminPage() {
         </div>
 
         <div className="ml-auto max-w-md text-xs leading-relaxed font-normal text-muted">
-          Sube el video o la foto directo desde cada espacio, abajo. Queda
-          alojado en tu propio Storage — nada vive en el proyecto ni en un
-          servicio externo.
+          {uploads
+            ? "Sube un archivo o pega su URL para ver una vista previa."
+            : "La subida directa está desactivada. Pega la URL de una imagen pública para usarla en la portada."}
         </div>
       </div>
 
@@ -66,9 +56,9 @@ export default async function MediaAdminPage() {
             </span>
           </h2>
 
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid gap-5 2xl:grid-cols-2">
             {items.map((slot) => (
-              <MediaSlotForm key={slot.key} slot={slot} />
+              <MediaSlotForm key={slot.key} slot={slot} uploads={uploads} />
             ))}
           </div>
         </section>
