@@ -53,3 +53,6 @@ Se editan en el panel, en **Configuración**: contacto (WhatsApp, correo), redes
 `public/design-system/` y `public/design-system.html` son la guía del sistema (tokens, componentes, movimiento y las olas de `tide.js`). El sitio público usa ese mismo CSS dentro de una capa de Tailwind (`src/app/(site)/marea.css`) y los scripts de `src/lib/marea/`. Si cambias el CSS de `public/design-system` o `public/site/landing.css`, vuelve a generar `marea.css` con el mismo contenido.
 
 `public/landing-estatica.html` es la landing estática original, como referencia.
+
+## Medios en producción
+Vercel publica `codex/new-marea` en el proyecto `marea-rizada`. Mantén `MAREA_MEDIA_TOKEN` solo en el servidor de producción y `NEXT_PUBLIC_SUPABASE_URL` en el mismo entorno. Para rotar el token genera 32 bytes aleatorios en hexadecimal, guarda solo su SHA-256 en `supabase/functions/marea-media/index.js` y coordina el despliegue de la función y Vercel. La función comprueba el token antes de firmar subidas o eliminar archivos del bucket público `media`. El bucket limita los archivos a 50 MiB y los tipos indicados en `src/lib/storage.ts`. Las instalaciones con clave de servicio pueden conservar el flujo directo si omiten `MAREA_MEDIA_TOKEN`.

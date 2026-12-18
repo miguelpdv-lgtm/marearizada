@@ -44,6 +44,26 @@ export const CARPETAS = [
 
 export type Carpeta = (typeof CARPETAS)[number];
 
+// Production usa una función limitada al bucket media. Las instalaciones
+// con clave de servicio local conservan el flujo directo del SDK.
+async function mediaRequest(action: "sign" | "delete", ruta: string) {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/marea-media`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.MAREA_MEDIA_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ action, ruta }),
+      cache: "no-store",
+      redirect: "error",
+    },
+  );
+  if (!response.ok) throw new Error("No se pudo contactar con el almacenamiento de medios.");
+  return response.json();
+}
+
 function admin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -63,7 +83,7 @@ function admin() {
 export function storageConfigurado() {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
+      (process.env.MAREA_MEDIA_TOKEN || process.env.SUPABASE_SERVICE_ROLE_KEY),
   );
 }
 
@@ -92,6 +112,12 @@ export function nombreSeguro(nombre: string) {
 export async function firmarSubida(carpeta: Carpeta, nombreArchivo: string) {
   const ruta = `${carpeta}/${nombreSeguro(nombreArchivo)}`;
 
+  if (process.env.MAREA_MEDIA_TOKEN) {
+    const { signedUrl, urlPublica } = await mediaRequest("sign", ruta);
+    if (!signedUrl || !urlPublica) throw new Error("No se pudo preparar la subida.");
+    return { ruta, signedUrl: String(signedUrl), urlPublica: String(urlPublica) };
+  }
+
   const { data, error } = await admin()
     .storage.from(BUCKET)
     .createSignedUploadUrl(ruta);
@@ -113,10 +139,12 @@ export async function firmarSubida(carpeta: Carpeta, nombreArchivo: string) {
 /** Borra un archivo del bucket a partir de su URL pública. */
 export async function borrarPorUrl(url: string) {
   const marca = `/storage/v1/object/public/${BUCKET}/`;
+  if (!url.startsWith(process.env.NEXT_PUBLIC_SUPABASE_URL + marca)) return false;
   const i = url.indexOf(marca);
   if (i === -1) return false; // No es nuestro: no lo tocamos.
 
   const ruta = decodeURIComponent(url.slice(i + marca.length));
+  if (process.env.MAREA_MEDIA_TOKEN) return (await mediaRequest("delete", ruta)).ok === true;
   const { error } = await admin().storage.from(BUCKET).remove([ruta]);
   return !error;
 }

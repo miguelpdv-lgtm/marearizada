@@ -1,0 +1,4 @@
+# La función valida un token propio de servidor antes de acceder a Storage.
+[functions.marea-media]
+verify_jwt = false
+entrypoint = "./functions/marea-media/index.js"
