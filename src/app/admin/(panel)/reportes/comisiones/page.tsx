@@ -80,29 +80,27 @@ export default async function ComisionesPage({
       />
 
       {/* Con un solo local no hay nada que filtrar. */}
-      <div className={sedes.length > 1 ? "mb-6 flex" : "hidden"}>
-        {sedes.length > 1 && (
+      {sedes.length > 1 && (
+        <div className="admin-chips mb-6">
           <Link
             href={enlace({ sede: undefined })}
-            className={`border px-4 py-2 text-sm transition-colors ${
-              !sedeId ? "border-[1.5px] border-[#1c6f75] bg-[#9ee5e7] font-semibold text-[#1f2725]" : "border-[1.5px] border-[#d3e3e1] bg-white text-[#3d4643] hover:border-[#1c6f75]"
-            }`}
+            aria-current={!sedeId ? "page" : undefined}
+            className="admin-chip"
           >
-            Ambas
+            Todos
           </Link>
-        )}
-        {sedes.map((s) => (
-          <Link
-            key={s.id}
-            href={enlace({ sede: s.id })}
-            className={`border border-l-0 px-4 py-2 text-sm transition-colors ${
-              sedeId === s.id ? "border-[1.5px] border-[#1c6f75] bg-[#9ee5e7] font-semibold text-[#1f2725]" : "border-[1.5px] border-[#d3e3e1] bg-white text-[#3d4643] hover:border-[#1c6f75]"
-            }`}
-          >
-            {s.city}
-          </Link>
-        ))}
-      </div>
+          {sedes.map((s) => (
+            <Link
+              key={s.id}
+              href={enlace({ sede: s.id })}
+              aria-current={sedeId === s.id ? "page" : undefined}
+              className="admin-chip"
+            >
+              {s.city}
+            </Link>
+          ))}
+        </div>
+      )}
 
       <PeriodoSwitcher
         periodo={periodo}

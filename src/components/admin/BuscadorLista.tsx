@@ -13,15 +13,21 @@ export function BuscadorLista({ placeholder = "Buscar…" }: { placeholder?: str
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [texto, setTexto] = useState(params.get("q") ?? "");
+  const qUrl = params.get("q") ?? "";
+  const [texto, setTexto] = useState(qUrl);
   const [cargando, iniciar] = useTransition();
   const primera = useRef(true);
+
+  useEffect(() => {
+    setTexto((prev) => (prev.trim() === qUrl.trim() ? prev : qUrl));
+  }, [qUrl]);
 
   useEffect(() => {
     if (primera.current) {
       primera.current = false;
       return;
     }
+    if (texto.trim() === qUrl.trim()) return;
     const t = window.setTimeout(() => {
       const siguiente = new URLSearchParams(params.toString());
       if (texto.trim()) siguiente.set("q", texto.trim());
@@ -42,7 +48,7 @@ export function BuscadorLista({ placeholder = "Buscar…" }: { placeholder?: str
         onChange={(e) => setTexto(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-11 w-full rounded-full border border-stone bg-paper pr-10 pl-5 text-sm text-ink outline-none placeholder:text-clay focus:border-ink"
+        className="admin-control h-11 w-full pr-10 pl-4 text-sm placeholder:text-clay"
       />
       {cargando && (
         <span className="absolute top-1/2 right-4 -translate-y-1/2 text-xs text-muted" aria-hidden>

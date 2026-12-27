@@ -568,7 +568,17 @@ export async function lookupsReservaAdmin() {
     // pública (Fase 2), no para vender un producto desde el panel.
     prisma.product.findMany({
       where: { active: true, isDemo: false },
-      select: { id: true, name: true, price: true },
+      select: {
+        id: true,
+        name: true,
+        brand: true,
+        size: true,
+        price: true,
+        barcode: true,
+        sku: true,
+        imageUrl: true,
+        stockByBranch: { select: { branchId: true, stock: true } },
+      },
       orderBy: { name: "asc" },
     }),
     // Con las más recientes basta para el autocompletar — no hace falta el
@@ -593,7 +603,12 @@ export async function lookupsReservaAdmin() {
     clientes.push({ name: c.clientName, phone: c.clientPhone, email: c.clientEmail });
   }
 
-  return { sedes, servicios, productos, clientes, equipo };
+  const productosMapeados = productos.map(({ stockByBranch, ...p }) => ({
+    ...p,
+    stockByBranch: Object.fromEntries(stockByBranch.map((s) => [s.branchId, s.stock])),
+  }));
+
+  return { sedes, servicios, productos: productosMapeados, clientes, equipo };
 }
 
 /** Código corto y legible para la clienta: MR-7K3Q. */

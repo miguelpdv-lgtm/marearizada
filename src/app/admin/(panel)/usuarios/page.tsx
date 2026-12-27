@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import {
@@ -75,7 +75,7 @@ export default async function UsersAdminPage() {
 
               <Td className="text-sm font-normal text-muted">
                 {user.role === "ADMIN"
-                  ? "Ambas"
+                  ? "Todos los locales"
                   : user.branches.map((b) => b.city).join(", ") || "—"}
               </Td>
 

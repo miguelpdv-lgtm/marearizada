@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { Field, Input, Select, Textarea } from "@/components/admin/form";
@@ -12,6 +12,7 @@ import {
 import { METODO_PAGO_LABEL, METODOS_PAGO, type MetodoPago } from "@/lib/constants";
 import { TIPOS_DOCUMENTO } from "@/lib/documentos";
 import { formatCOP } from "@/lib/format";
+import { usePistolaBarras } from "@/lib/scanner";
 import type { Lookups } from "../agenda/ReservaForm";
 import { crearVenta } from "./actions";
 import { BuscadorCliente } from "./BuscadorCliente";
@@ -63,6 +64,8 @@ export function VentaForm({ lookups, equipo }: { lookups: Lookups; equipo: Profe
   // parte se escribe a mano.
   const [pagos, setPagos] = useState<Pago[]>([{ method: "", amount: 0 }]);
   const [error, setError] = useState<string | null>(null);
+  const [scanAviso, setScanAviso] = useState<string | null>(null);
+  const [resetBuscador, setResetBuscador] = useState(0);
 
   const equipoDeLaSede = useMemo(
     () => equipo.filter((p) => !p.branchId || p.branchId === branchId),
@@ -71,7 +74,14 @@ export function VentaForm({ lookups, equipo }: { lookups: Lookups; equipo: Profe
 
   const opciones = useMemo<OpcionCatalogo[]>(
     () => [
-      ...lookups.productos.map((p) => ({ kind: "PRODUCT" as const, id: p.id, name: p.name, price: p.price })),
+      ...lookups.productos.map((p) => ({
+        kind: "PRODUCT" as const,
+        id: p.id,
+        name: p.name,
+        price: p.price,
+        barcode: p.barcode,
+        sku: p.sku,
+      })),
       ...lookups.servicios
         .filter((s) => !s.branchId || s.branchId === branchId)
         .map((s) => ({
@@ -85,48 +95,83 @@ export function VentaForm({ lookups, equipo }: { lookups: Lookups; equipo: Profe
     [lookups.productos, lookups.servicios, branchId],
   );
 
-  const agregarAlCarrito = (
-    o: OpcionCatalogo,
-    quantity: number,
-    staffId: string,
-    descuento: DescuentoAlAgregar,
-  ) => {
-    const pct = descuento.tipo === "PCT" ? descuento.valor : 0;
-    // Un descuento en pesos fijos se aplica a la línea entera y no puede
-    // pasar de su valor.
-    const pesos = descuento.tipo === "PESOS" ? Math.min(descuento.valor, o.price * quantity) : 0;
-    setCarrito((prev) => {
-      // Solo se suma a una línea igual si no trae descuento propio: con
-      // descuentos distintos son dos cobros distintos.
-      const existente =
-        pesos === 0
-          ? prev.find(
-              (c) =>
-                c.kind === o.kind &&
-                c.id === o.id &&
-                c.staffId === staffId &&
-                (c.descuentoPct ?? 0) === pct &&
-                (pct > 0 || c.discount === 0),
-            )
-          : undefined;
-      if (existente) {
-        return prev.map((c) => (c === existente ? conPct({ ...c, quantity: c.quantity + quantity }) : c));
+  const agregarAlCarrito = useCallback(
+    (
+      o: OpcionCatalogo,
+      quantity: number,
+      staffId: string,
+      descuento: DescuentoAlAgregar,
+    ) => {
+      const pct = descuento.tipo === "PCT" ? descuento.valor : 0;
+      // Un descuento en pesos fijos se aplica a la línea entera y no puede
+      // pasar de su valor.
+      const pesos = descuento.tipo === "PESOS" ? Math.min(descuento.valor, o.price * quantity) : 0;
+      setCarrito((prev) => {
+        // Solo se suma a una línea igual si no trae descuento propio: con
+        // descuentos distintos son dos cobros distintos.
+        const existente =
+          pesos === 0
+            ? prev.find(
+                (c) =>
+                  c.kind === o.kind &&
+                  c.id === o.id &&
+                  c.staffId === staffId &&
+                  (c.descuentoPct ?? 0) === pct &&
+                  (pct > 0 || c.discount === 0),
+              )
+            : undefined;
+        if (existente) {
+          return prev.map((c) => (c === existente ? conPct({ ...c, quantity: c.quantity + quantity }) : c));
+        }
+        return [
+          ...prev,
+          conPct({
+            kind: o.kind,
+            id: o.id,
+            name: o.name,
+            unitPrice: o.price,
+            quantity,
+            discount: pesos,
+            descuentoPct: pct > 0 ? pct : null,
+            staffId,
+          }),
+        ];
+      });
+    },
+    [],
+  );
+
+  usePistolaBarras({
+    activo: true,
+    onClearInputBurst: () => setResetBuscador((n) => n + 1),
+    onScan: (raw) => {
+      const code = raw.trim();
+      const lower = code.toLowerCase();
+      const producto = lookups.productos.find(
+        (p) => p.barcode === code || (p.sku != null && p.sku.trim().toLowerCase() === lower),
+      );
+      if (!producto) {
+        setScanAviso(null);
+        setError(`No existe ningún producto con el código «${code}».`);
+        return;
       }
-      return [
-        ...prev,
-        conPct({
-          kind: o.kind,
-          id: o.id,
-          name: o.name,
-          unitPrice: o.price,
-          quantity,
-          discount: pesos,
-          descuentoPct: pct > 0 ? pct : null,
-          staffId,
-        }),
-      ];
-    });
-  };
+      setError(null);
+      agregarAlCarrito(
+        {
+          kind: "PRODUCT",
+          id: producto.id,
+          name: producto.name,
+          price: producto.price,
+          barcode: producto.barcode,
+          sku: producto.sku,
+        },
+        1,
+        "",
+        { tipo: "PCT", valor: 0 },
+      );
+      setScanAviso(`✓ ${producto.name} agregado al carrito.`);
+    },
+  });
 
   const quitarDelCarrito = (index: number) => {
     setCarrito((prev) => prev.filter((_, i) => i !== index));
@@ -181,7 +226,7 @@ export function VentaForm({ lookups, equipo }: { lookups: Lookups; equipo: Profe
   const quitarPago = (index: number) =>
     setPagos((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)));
 
-  const registrar = () => {
+  const registrar = (imprimir = false) => {
     setError(null);
     if (!branchId) {
       setError("Elige un local.");
@@ -237,7 +282,7 @@ export function VentaForm({ lookups, equipo }: { lookups: Lookups; equipo: Profe
         setError(r.error);
         return;
       }
-      router.push(`/admin/ventas/${r.id}?ok=creada`);
+      router.push(imprimir ? `/admin/recibo/${r.id}?autoprint=1` : `/admin/ventas/${r.id}?ok=creada`);
     });
   };
 
@@ -442,10 +487,17 @@ export function VentaForm({ lookups, equipo }: { lookups: Lookups; equipo: Profe
           </div>
         )}
 
+        {scanAviso && (
+          <div className="mb-3 rounded-[6px] border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
+            {scanAviso}
+          </div>
+        )}
+
         <BuscadorCatalogo
           opciones={opciones}
           equipo={equipoDeLaSede}
           conDescuento
+          resetSignal={resetBuscador}
           onAgregar={agregarAlCarrito}
         />
       </div>
@@ -526,11 +578,19 @@ export function VentaForm({ lookups, equipo }: { lookups: Lookups; equipo: Profe
       <div className="flex flex-wrap items-center gap-3 border-t border-stone/70 pt-5">
         <button
           type="button"
-          onClick={registrar}
+          onClick={() => registrar(false)}
           disabled={pending}
           className="btn btn-primary disabled:cursor-wait disabled:opacity-60"
         >
           {pending ? "Registrando…" : "Registrar venta"}
+        </button>
+        <button
+          type="button"
+          onClick={() => registrar(true)}
+          disabled={pending}
+          className="btn btn-outline disabled:cursor-wait disabled:opacity-60"
+        >
+          {pending ? "Registrando…" : "Registrar e imprimir"}
         </button>
       </div>
     </div>

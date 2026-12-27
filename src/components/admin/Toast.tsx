@@ -38,9 +38,14 @@ export function Toast({ message, onClose }: { message: string; onClose: () => vo
   );
 }
 
-const ENTIDAD: Record<string, string> = {
-  productos: "Producto",
-  servicios: "Servicio",
+const ENTIDAD: Record<string, { nombre: string; f?: boolean; creado?: string }> = {
+  productos: { nombre: "Producto" },
+  servicios: { nombre: "Servicio" },
+  ventas: { nombre: "Venta", f: true, creado: "registrada" },
+  equipo: { nombre: "Integrante" },
+  promociones: { nombre: "Promoción", f: true },
+  sucursales: { nombre: "Local" },
+  usuarios: { nombre: "Usuario" },
 };
 
 /**
@@ -56,9 +61,15 @@ export function OkToast() {
 
   useEffect(() => {
     if (!ok) return;
-    const entidad = ENTIDAD[pathname.split("/")[2] ?? ""];
-    const accion = ok.startsWith("elimin") ? "eliminado" : "guardado";
-    setMessage(entidad ? `${entidad} ${accion} exitosamente.` : `Registro ${accion} exitosamente.`);
+    const segmento = pathname.split("/")[2] ?? "";
+    const meta = ENTIDAD[segmento];
+    const fem = Boolean(meta?.f);
+    let accion = fem ? "guardada" : "guardado";
+    if (ok.startsWith("elimin")) accion = fem ? "eliminada" : "eliminado";
+    else if (ok.startsWith("cread") && meta?.creado) accion = meta.creado;
+    setMessage(
+      meta ? `${meta.nombre} ${accion} exitosamente.` : `Registro ${accion} exitosamente.`,
+    );
 
     const url = new URL(window.location.href);
     url.searchParams.delete("ok");

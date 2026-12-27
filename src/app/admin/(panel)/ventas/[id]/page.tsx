@@ -42,6 +42,25 @@ export default async function VentaPage({ params }: { params: Promise<{ id: stri
         breadcrumb={{ label: "Ventas", href: "/admin/ventas" }}
       />
 
+      <div className="mb-6 flex flex-wrap gap-3">
+        <a
+          href={`/admin/recibo/${venta.id}?autoprint=1`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-primary btn-sm"
+        >
+          Imprimir recibo
+        </a>
+        <a
+          href={`/admin/recibo/${venta.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-outline btn-sm"
+        >
+          Ver tirilla (80 mm)
+        </a>
+      </div>
+
       <div className="max-w-6xl space-y-6">
         <div className="grid gap-4 border border-stone/70 bg-sand/40 px-5 py-4 sm:grid-cols-2">
           <div>

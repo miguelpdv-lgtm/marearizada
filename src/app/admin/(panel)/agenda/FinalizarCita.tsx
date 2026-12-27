@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { METODO_PAGO_LABEL, METODOS_PAGO, type MetodoPago } from "@/lib/constants";
 import { formatCOP } from "@/lib/format";
+import { imprimirUrl } from "@/lib/imprimir";
 import { finalizarCita, reabrirCita } from "./actions";
 import type { ItemDTO } from "./items-actions";
 
@@ -23,6 +25,7 @@ export function FinalizarCita({
   precioActual,
   metodoPagoActual,
   abono,
+  saleId,
   items,
   onListo,
 }: {
@@ -35,6 +38,7 @@ export function FinalizarCita({
   precioActual: number;
   metodoPagoActual: string | null;
   abono: number;
+  saleId?: string | null;
   items: ItemDTO[];
   onListo: () => void;
 }) {
@@ -50,11 +54,29 @@ export function FinalizarCita({
   const total = precioServicio + adicionales;
   const porCobrar = Math.max(0, total - abono);
 
+  const confirmar = (imprimir: boolean) =>
+    startTransition(async () => {
+      setError(null);
+      const r = await finalizarCita(citaId, {
+        precioServicio,
+        metodoPago: metodo || undefined,
+      });
+      if (!r.ok) {
+        setError(r.error);
+        return;
+      }
+      if (imprimir && r.saleId) {
+        imprimirUrl(`/admin/recibo/${r.saleId}?autoprint=1`);
+      }
+      router.refresh();
+      onListo();
+    });
+
   if (estado === "CANCELADA") return null;
 
   if (estado === "ATENDIDA") {
     return (
-      <div className="border border-ink bg-cream px-4 py-3">
+      <div className="space-y-3 border border-ink bg-cream px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-ink">Cita finalizada · venta registrada</p>
@@ -85,7 +107,23 @@ export function FinalizarCita({
             Reabrir para corregir
           </button>
         </div>
-        {error && <p className="mt-2 text-sm text-terra">{error}</p>}
+
+        {saleId && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-stone pt-2.5">
+            <button
+              type="button"
+              onClick={() => imprimirUrl(`/admin/recibo/${saleId}?autoprint=1`)}
+              className="btn btn-primary btn-sm"
+            >
+              Imprimir recibo
+            </button>
+            <Link href={`/admin/ventas/${saleId}`} className="btn btn-outline btn-sm">
+              Ver venta
+            </Link>
+          </div>
+        )}
+
+        {error && <p className="text-sm text-terra">{error}</p>}
       </div>
     );
   }
@@ -179,24 +217,18 @@ export function FinalizarCita({
         <button
           type="button"
           disabled={pending}
-          onClick={() =>
-            startTransition(async () => {
-              setError(null);
-              const r = await finalizarCita(citaId, {
-                precioServicio,
-                metodoPago: metodo || undefined,
-              });
-              if (!r.ok) {
-                setError(r.error);
-                return;
-              }
-              router.refresh();
-              onListo();
-            })
-          }
+          onClick={() => confirmar(false)}
           className="btn btn-primary px-5 py-3 text-sm"
         >
           {pending ? "Finalizando…" : `Finalizar · ${formatCOP(abono > 0 ? porCobrar : total)}`}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => confirmar(true)}
+          className="btn btn-outline px-4 py-3 text-sm"
+        >
+          {pending ? "Finalizando…" : "Finalizar e imprimir"}
         </button>
         <button
           type="button"

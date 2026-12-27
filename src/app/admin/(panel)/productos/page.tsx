@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import {
@@ -16,6 +16,7 @@ import { requireUser } from "@/lib/auth";
 import { sedeEfectiva, sedesPermitidas } from "@/lib/branchAccess";
 import { formatCOP } from "@/lib/format";
 import { BuscadorLista } from "@/components/admin/BuscadorLista";
+import { PistolaProductosListener } from "./PistolaProductosListener";
 
 /** Sin tildes ni mayúsculas: "hidratacion" encuentra "Hidratación". */
 const normalizar = (t: string) =>
@@ -52,7 +53,7 @@ export default async function ProductsAdminPage({
   const q = normalizar(sp.q ?? "");
   const products = q
     ? todos.filter((p) =>
-        [p.name, p.brand, p.sku, p.slug, p.category?.name]
+        [p.name, p.brand, p.barcode, p.sku, p.slug, p.category?.name]
           .filter(Boolean)
           .some((campo) => normalizar(String(campo)).includes(q)),
       )
@@ -67,7 +68,7 @@ export default async function ProductsAdminPage({
     <>
       <PageHeader
         title="Productos"
-        description="El catálogo de productos y accesorios. La venta en línea se habilita en la Fase 2."
+        description="Catálogo de productos, inventario por local y códigos de barras."
         action={{ label: "Nuevo producto", href: "/admin/productos/nuevo" }}
       />
 
@@ -82,7 +83,8 @@ export default async function ProductsAdminPage({
 
       <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Suspense>
-          <BuscadorLista placeholder="Buscar por nombre, marca o SKU" />
+          <BuscadorLista placeholder="Buscar por nombre, marca, código de barras o SKU" />
+          <PistolaProductosListener />
         </Suspense>
         {q && (
           <p className="text-sm text-muted">
@@ -92,7 +94,7 @@ export default async function ProductsAdminPage({
       </div>
 
       {q && products.length === 0 ? (
-        <EmptyState title="Ningún producto coincide con la búsqueda" description="Prueba con otra palabra o con la marca." />
+        <EmptyState title="Ningún producto coincide con la búsqueda" description="Prueba con otra palabra, marca o código de barras." />
       ) : products.length === 0 ? (
         <EmptyState
           title="Todavía no hay productos"
@@ -103,6 +105,7 @@ export default async function ProductsAdminPage({
           <thead>
             <tr>
               <Th>Producto</Th>
+              <Th>Código</Th>
               <Th>Categoría</Th>
               <Th>Precio</Th>
               <Th>Inventario</Th>
@@ -124,6 +127,10 @@ export default async function ProductsAdminPage({
                       </p>
                     </div>
                   </div>
+                </Td>
+
+                <Td className="font-mono text-xs whitespace-nowrap text-ink">
+                  {product.barcode}
                 </Td>
 
                 <Td className="text-sm font-normal text-muted">
@@ -155,12 +162,24 @@ export default async function ProductsAdminPage({
                 </Td>
 
                 <Td className="text-right">
-                  <Link
-                    href={`/admin/productos/${product.id}`}
-                    className="text-[10px] tracking-[0.14em] text-ink uppercase transition-colors hover:text-marea"
-                  >
-                    Editar
-                  </Link>
+                  <div className="flex justify-end gap-4 whitespace-nowrap">
+                    {!product.isDemo && (
+                      <Link
+                        href={`/admin/etiqueta/${product.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[10px] tracking-[0.14em] text-muted uppercase transition-colors hover:text-marea"
+                      >
+                        Etiqueta
+                      </Link>
+                    )}
+                    <Link
+                      href={`/admin/productos/${product.id}`}
+                      className="text-[10px] tracking-[0.14em] text-ink uppercase transition-colors hover:text-marea"
+                    >
+                      Editar
+                    </Link>
+                  </div>
                 </Td>
               </tr>
             ))}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CardHeader, PageHeader, Table, Td, Th } from "@/components/admin/ui";
@@ -20,10 +21,9 @@ export default async function EditProductPage({
   const { id } = await params;
 
   const user = await requireUser();
-  const [product, categories, todasLasSedes, stockPorSede, movimientosSinFiltrar] =
+  const [product, todasLasSedes, stockPorSede, movimientosSinFiltrar] =
     await Promise.all([
       prisma.product.findUnique({ where: { id } }),
-      prisma.productCategory.findMany({ orderBy: { order: "asc" } }),
       prisma.branch.findMany({
         where: { active: true },
         orderBy: { order: "asc" },
@@ -40,6 +40,11 @@ export default async function EditProductPage({
 
   if (!product) notFound();
 
+  const categories = await prisma.productCategory.findMany({
+    where: product.isDemo ? undefined : { slug: { not: "catalogo-prueba-shop" } },
+    orderBy: { order: "asc" },
+  });
+
   const branches = sedesPermitidas(user, todasLasSedes);
   const branchIds = new Set(branches.map((b) => b.id));
   const movimientos = movimientosSinFiltrar.filter((m) => branchIds.has(m.branchId));
@@ -51,9 +56,24 @@ export default async function EditProductPage({
     <>
       <PageHeader
         title={product.name}
-        description={product.brand ?? undefined}
+        description={
+          [product.brand, `Código ${product.barcode}`].filter(Boolean).join(" · ")
+        }
         breadcrumb={{ label: "Productos", href: "/admin/productos" }}
       />
+
+      {!product.isDemo && (
+        <div className="mb-6 flex flex-wrap gap-3">
+          <Link
+            href={`/admin/etiqueta/${product.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline btn-sm"
+          >
+            Imprimir etiquetas
+          </Link>
+        </div>
+      )}
 
       <ProductForm
         action={update}

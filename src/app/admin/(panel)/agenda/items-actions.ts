@@ -18,6 +18,7 @@ import type { AppointmentItem } from "@prisma/client";
 export type ItemDTO = {
   id: string;
   kind: "SERVICE" | "PRODUCT";
+  productId: string | null;
   name: string;
   quantity: number;
   unitPrice: number;
@@ -36,6 +37,7 @@ function aDTO(item: AppointmentItem & { staff?: { name: string } | null }): Item
   return {
     id: item.id,
     kind: item.kind as "SERVICE" | "PRODUCT",
+    productId: item.productId,
     name: item.name,
     quantity: item.quantity,
     unitPrice: item.unitPrice,
@@ -145,17 +147,36 @@ export async function agregarProductoACita(
     return { ok: false, error: `Solo quedan ${disponible} unidades de ese producto en este local.` };
   }
 
-  await prisma.appointmentItem.create({
-    data: {
+  const effectiveStaffId = (await profesionalValida(staffId)) ?? cita.staffId;
+  const existente = await prisma.appointmentItem.findFirst({
+    where: {
       appointmentId,
       kind: "PRODUCT",
       productId,
-      name: producto.name,
-      quantity,
+      staffId: effectiveStaffId,
       unitPrice: producto.price,
-      staffId: (await profesionalValida(staffId)) ?? cita.staffId,
     },
+    select: { id: true, quantity: true },
   });
+
+  if (existente) {
+    await prisma.appointmentItem.update({
+      where: { id: existente.id },
+      data: { quantity: existente.quantity + quantity },
+    });
+  } else {
+    await prisma.appointmentItem.create({
+      data: {
+        appointmentId,
+        kind: "PRODUCT",
+        productId,
+        name: producto.name,
+        quantity,
+        unitPrice: producto.price,
+        staffId: effectiveStaffId,
+      },
+    });
+  }
   await moverStock({
     productId,
     branchId: cita.branchId,
@@ -167,6 +188,68 @@ export async function agregarProductoACita(
 
   revalidatePath("/admin/agenda");
   revalidatePath(`/admin/productos/${productId}`);
+  return { ok: true, ...(await estadoActual(appointmentId)) };
+}
+
+/**
+ * Sube o baja la cantidad de un producto ya agregado a una cita.
+ * Si baja a 0, quita la línea y devuelve todo su stock al local.
+ */
+export async function cambiarCantidadProductoCita(
+  appointmentId: string,
+  itemId: string,
+  delta: number,
+): Promise<ItemResultado> {
+  const user = await requireUserForAction(canManageContent);
+  if (!Number.isInteger(delta)) {
+    return { ok: false, error: "Cantidad inválida." };
+  }
+  if (delta === 0) {
+    return { ok: true, ...(await estadoActual(appointmentId)) };
+  }
+
+  const [item, cita] = await Promise.all([
+    prisma.appointmentItem.findUnique({ where: { id: itemId } }),
+    prisma.appointment.findUnique({ where: { id: appointmentId } }),
+  ]);
+  if (!item || item.appointmentId !== appointmentId || !cita) {
+    return { ok: false, error: "Ese ítem ya no existe." };
+  }
+  if (item.kind !== "PRODUCT" || !item.productId) {
+    return { ok: false, error: "Solo se ajusta la cantidad de productos." };
+  }
+  if (cita.status === "ATENDIDA") return { ok: false, error: FINALIZADA };
+
+  const nuevaCantidad = item.quantity + delta;
+  if (nuevaCantidad <= 0) {
+    return quitarItemCita(appointmentId, itemId);
+  }
+
+  if (delta > 0) {
+    const stockSede = await prisma.productStock.findUnique({
+      where: { productId_branchId: { productId: item.productId, branchId: cita.branchId } },
+    });
+    const disponible = stockSede?.stock ?? 0;
+    if (delta > disponible) {
+      return { ok: false, error: `Solo quedan ${disponible} unidades más de ese producto en este local.` };
+    }
+  }
+
+  await prisma.appointmentItem.update({
+    where: { id: itemId },
+    data: { quantity: nuevaCantidad },
+  });
+  await moverStock({
+    productId: item.productId,
+    branchId: cita.branchId,
+    delta: -delta,
+    cause: delta > 0 ? "Venta" : "Ajuste manual",
+    comment: delta > 0 ? `Cita ${cita.code}` : `Ajuste en cita ${cita.code}`,
+    staffId: user.id,
+  });
+
+  revalidatePath("/admin/agenda");
+  revalidatePath(`/admin/productos/${item.productId}`);
   return { ok: true, ...(await estadoActual(appointmentId)) };
 }
 

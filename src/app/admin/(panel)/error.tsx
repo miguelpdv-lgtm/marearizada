@@ -7,7 +7,7 @@ import { useEffect } from "react";
  * Cuando algo falla dentro del panel.
  *
  * Acá sí se muestra el mensaje: quien lo lee es el equipo, no una clienta, y
- * saber que Siigo respondió 401 o que se cayó la conexión a la base es
+ * saber que la pasarela respondió 401 o que se cayó la conexión a la base es
  * exactamente lo que hace falta para decidir si reintentar o llamar.
  */
 export default function ErrorDelPanel({
@@ -23,11 +23,9 @@ export default function ErrorDelPanel({
 
   return (
     <div className="mx-auto max-w-xl px-4 py-16">
-      <div className="rounded-2xl border border-cream bg-bone p-7">
-        <p className="text-xs font-semibold tracking-widest text-terra uppercase">
-          Algo falló
-        </p>
-        <h1 className="mt-2 font-display text-2xl text-ink">
+      <div className="admin-card bg-paper p-7">
+        <p className="admin-kicker">Algo falló</p>
+        <h1 className="mt-3 font-display text-2xl font-bold text-ink">
           No se pudo cargar esta pantalla
         </h1>
 
@@ -36,12 +34,12 @@ export default function ErrorDelPanel({
           revisa antes de guardar.
         </p>
 
-        <pre className="mt-5 overflow-x-auto rounded-lg bg-canvas p-3 font-mono text-xs break-words whitespace-pre-wrap text-clay">
+        <pre className="mt-5 overflow-x-auto rounded-[6px] border border-stone bg-[#f2f8f7] p-3 font-mono text-xs break-words whitespace-pre-wrap text-ink">
           {error.message || "Error desconocido"}
         </pre>
 
         {error.digest && (
-          <p className="mt-2 font-mono text-[11px] text-stone">
+          <p className="mt-2 font-mono text-[11px] text-muted">
             Referencia: {error.digest}
           </p>
         )}
@@ -50,14 +48,11 @@ export default function ErrorDelPanel({
           <button
             type="button"
             onClick={reset}
-            className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition hover:bg-ink-soft"
+            className="btn btn-primary btn-sm"
           >
             Reintentar
           </button>
-          <Link
-            href="/admin"
-            className="rounded-full border border-cream px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink"
-          >
+          <Link href="/admin" className="btn btn-outline btn-sm">
             Ir al resumen
           </Link>
         </div>

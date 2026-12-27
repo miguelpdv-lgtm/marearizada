@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/admin/ui";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { sedeEfectiva, sedesPermitidas } from "@/lib/branchAccess";
-import { ESTADOS_ACTIVOS, aUtc, horaBogota, hoyBogota, sumarDias } from "@/lib/agenda";
+import { ESTADOS_ACTIVOS, aUtc, fechaBogota, horaBogota, hoyBogota, sumarDias } from "@/lib/agenda";
 import { PHASE_FLAGS } from "@/lib/constants";
 import { formatCOP } from "@/lib/format";
 import { ETIQUETA, TONO } from "./agenda/estado";
@@ -53,7 +53,9 @@ export default async function InicioPage() {
       where: { branchId: { in: branchIds }, startsAt: { gte: desde, lt: hasta } },
       orderBy: { startsAt: "asc" },
       include: {
-        service: { select: { name: true, price: true } },
+        service: {
+          select: { name: true, price: true, category: { select: { agenda: true } } },
+        },
         staff: { select: { name: true } },
         branch: { select: { city: true } },
         items: { select: { unitPrice: true, quantity: true } },
@@ -71,9 +73,9 @@ export default async function InicioPage() {
       select: { items: { select: { unitPrice: true, quantity: true, discount: true } } },
     }),
     prisma.service.count({ where: { active: true } }),
-    prisma.product.count({ where: { active: true } }),
-    prisma.mediaSlot.count(),
-    prisma.mediaSlot.count({ where: { NOT: { url: null } } }),
+    prisma.product.count({ where: { active: true, isDemo: false } }),
+    prisma.mediaSlot.count({ where: { key: { not: "pagina.blog" } } }),
+    prisma.mediaSlot.count({ where: { key: { not: "pagina.blog" }, NOT: { url: null } } }),
   ]);
 
   const activas = citasHoy.filter((c) => ESTADOS_ACTIVOS.includes(c.status));
@@ -189,7 +191,7 @@ export default async function InicioPage() {
             {proximas.map((c) => (
               <li key={c.id}>
                 <Link
-                  href="/admin/agenda"
+                  href={`/admin/agenda?desde=${fechaBogota(c.startsAt)}&linea=${c.service.category?.agenda ?? "SALON"}`}
                   className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-3.5 transition-colors hover:bg-sand/40"
                 >
                   <span className="w-14 shrink-0 font-mono text-sm text-ink tabular-nums">

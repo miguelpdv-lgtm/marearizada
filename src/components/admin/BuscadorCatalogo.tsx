@@ -11,6 +11,9 @@ export type OpcionCatalogo = {
   price: number;
   /** Solo servicios. */
   durationMin?: number;
+  /** Solo productos: código de barras EAN-13 y SKU opcional. */
+  barcode?: string;
+  sku?: string | null;
 };
 
 /** Descuento al agregar: en porcentaje o en pesos fijos. */
@@ -23,9 +26,9 @@ const normalizar = (t: string) =>
   t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
 /**
- * Buscar y agregar productos y servicios por nombre, cada uno con la
- * profesional que lo vendió. Reemplaza los selects largos: con 150 productos
- * nadie encuentra nada bajando por una lista.
+ * Buscar y agregar productos y servicios por nombre o código de barras, cada
+ * uno con la profesional que lo vendió. Reemplaza los selects largos: con 150
+ * productos nadie encuentra nada bajando por una lista.
  *
  * Se escribe, se elige con clic o con ↑ ↓ y Enter, y la línea se agrega con
  * la cantidad y la profesional que estén puestas (la profesional se recuerda
@@ -37,6 +40,8 @@ export function BuscadorCatalogo({
   profesionalInicial = "",
   conCantidad = true,
   conDescuento = false,
+  placeholder = "Buscar producto o servicio por nombre o código…",
+  resetSignal = 0,
   disabled = false,
   onAgregar,
 }: {
@@ -47,6 +52,8 @@ export function BuscadorCatalogo({
   conCantidad?: boolean;
   /** Muestra la casilla de descuento (en % o en pesos) al agregar. */
   conDescuento?: boolean;
+  placeholder?: string;
+  resetSignal?: number;
   disabled?: boolean;
   onAgregar: (
     opcion: OpcionCatalogo,
@@ -66,13 +73,20 @@ export function BuscadorCatalogo({
   const [tipoDcto, setTipoDcto] = useState<DescuentoAlAgregar["tipo"]>("PCT");
   const caja = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (resetSignal === 0) return;
+    setTexto("");
+    setElegido(null);
+    setAbierto(false);
+  }, [resetSignal]);
+
   const resultados = useMemo(() => {
     const q = normalizar(texto);
     if (!q) return [];
     const palabras = q.split(/\s+/);
     return opciones
       .filter((o) => {
-        const n = normalizar(o.name);
+        const n = normalizar([o.name, o.barcode, o.sku].filter(Boolean).join(" "));
         return palabras.every((p) => n.includes(p));
       })
       .slice(0, 12);
@@ -92,9 +106,9 @@ export function BuscadorCatalogo({
     setAbierto(false);
   };
 
-  const agregar = () => {
-    if (!elegido) return;
-    onAgregar(elegido, conCantidad ? cantidad : 1, staffId, {
+  const agregar = (opcion = elegido) => {
+    if (!opcion) return;
+    onAgregar(opcion, conCantidad ? cantidad : 1, staffId, {
       tipo: tipoDcto,
       valor: conDescuento ? dcto : 0,
     });
@@ -113,7 +127,7 @@ export function BuscadorCatalogo({
           aria-expanded={abierto && resultados.length > 0}
           aria-controls={idLista}
           aria-autocomplete="list"
-          placeholder="Buscar producto o servicio por nombre…"
+          placeholder={placeholder}
           value={texto}
           disabled={disabled}
           onChange={(e) => {
@@ -132,8 +146,21 @@ export function BuscadorCatalogo({
               setActivo((a) => Math.max(a - 1, 0));
             } else if (e.key === "Enter") {
               e.preventDefault();
-              if (abierto && resultados[activo]) elegir(resultados[activo]);
-              else if (elegido) agregar();
+              const limpio = texto.trim().toLowerCase();
+              const exactoCodigo = limpio
+                ? opciones.find(
+                    (o) =>
+                      o.barcode === texto.trim() ||
+                      (o.sku != null && o.sku.trim().toLowerCase() === limpio),
+                  )
+                : undefined;
+              if (exactoCodigo) {
+                agregar(exactoCodigo);
+              } else if (abierto && resultados[activo]) {
+                elegir(resultados[activo]);
+              } else if (elegido) {
+                agregar();
+              }
             } else if (e.key === "Escape") {
               setAbierto(false);
             }
@@ -147,7 +174,7 @@ export function BuscadorCatalogo({
             className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto border border-stone bg-white shadow-lg"
           >
             {resultados.length === 0 ? (
-              <li className="px-3 py-2.5 text-sm text-muted">Nada con ese nombre.</li>
+              <li className="px-3 py-2.5 text-sm text-muted">Nada con ese nombre o código.</li>
             ) : (
               resultados.map((o, i) => (
                 <li
@@ -168,7 +195,7 @@ export function BuscadorCatalogo({
                     <span className="text-[11px] tracking-[0.08em] text-muted uppercase">
                       {o.kind === "SERVICE"
                         ? `Servicio${o.durationMin ? ` · ${o.durationMin} min` : ""}`
-                        : "Producto"}
+                        : `Producto${o.barcode ? ` · ${o.barcode}` : ""}`}
                     </span>
                   </span>
                   <span className="shrink-0 text-ink">{formatCOP(o.price)}</span>
@@ -249,7 +276,7 @@ export function BuscadorCatalogo({
         </select>
         <button
           type="button"
-          onClick={agregar}
+          onClick={() => agregar()}
           disabled={disabled || !elegido}
           className="btn btn-outline px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-60"
         >

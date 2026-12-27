@@ -43,6 +43,7 @@ export default async function ClientePage({
         service: { select: { name: true, price: true } },
         branch: { select: { city: true } },
         staff: { select: { name: true } },
+        sale: { select: { id: true } },
         items: { orderBy: { createdAt: "asc" }, include: { staff: { select: { name: true } } } },
       },
     }),
@@ -88,29 +89,33 @@ export default async function ClientePage({
       staffName: staff?.name ?? null,
     })),
     depositPaid: c.depositPaid,
+    saleId: c.sale?.id ?? null,
   }));
 
-  // "Compras": productos vendidos dentro de una cita y ventas de mostrador.
+  // "Compras": productos de citas aún no finalizadas + ventas registradas (sin duplicar).
   const compras: Compra[] = [
-    ...citasRaw.flatMap((c) =>
-      c.items
-        .filter((i) => i.kind === "PRODUCT")
-        .map((i) => ({
-          id: i.id,
-          fecha: c.startsAt.toISOString(),
-          fuente: "Cita" as const,
-          sede: c.branch.city,
-          detalle: `${i.quantity}× ${i.name}`,
-          monto: i.unitPrice * i.quantity,
-        })),
-    ),
+    ...citasRaw
+      .filter((c) => !c.sale)
+      .flatMap((c) =>
+        c.items
+          .filter((i) => i.kind === "PRODUCT")
+          .map((i) => ({
+            id: i.id,
+            fecha: c.startsAt.toISOString(),
+            fuente: "Cita" as const,
+            sede: c.branch.city,
+            detalle: `${i.quantity}× ${i.name}`,
+            monto: i.unitPrice * i.quantity,
+          })),
+      ),
     ...ventasRaw.map((v) => ({
       id: v.id,
       fecha: v.createdAt.toISOString(),
       fuente: "Venta" as const,
       sede: v.branch.city,
       detalle: v.items.map((i) => `${i.quantity}× ${i.name}`).join(", ") || "—",
-      monto: v.items.reduce((a, i) => a + i.unitPrice * i.quantity, 0),
+      monto: v.items.reduce((a, i) => a + i.unitPrice * i.quantity - i.discount, 0),
+      href: `/admin/ventas/${v.id}`,
     })),
   ].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
 

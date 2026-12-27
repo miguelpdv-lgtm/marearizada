@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { Badge, EmptyState } from "@/components/admin/ui";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { sedeEfectiva, sedesPermitidas } from "@/lib/branchAccess";
@@ -16,8 +15,6 @@ import {
   sumarDias,
 } from "@/lib/agenda";
 import { formatCOP } from "@/lib/format";
-import { cambiarEstado } from "./actions";
-import { ETIQUETA, TONO } from "./estado";
 import { SemanaGrid, type BloqueoSemana, type CitaSemana } from "./SemanaGrid";
 import {
   AgendaProfesionales,
@@ -26,6 +23,8 @@ import {
   type FranjaNoDisponible,
   type Profesional,
 } from "./AgendaProfesionales";
+import { CitasSinAsignarBanner } from "./CitasSinAsignarBanner";
+import { ListaCitas, type GrupoDia } from "./ListaCitas";
 import { NuevaReservaButton } from "./NuevaReservaButton";
 import { FiltrosAgenda } from "./FiltrosAgenda";
 import type { Lookups } from "./ReservaForm";
@@ -79,6 +78,7 @@ function totalCita(c: {
 type RawItem = {
   id: string;
   kind: string;
+  productId: string | null;
   name: string;
   quantity: number;
   unitPrice: number;
@@ -207,6 +207,7 @@ export default async function AgendaPage({
         service: { select: { name: true, price: true } },
         branch: { select: { city: true } },
         staff: { select: { name: true } },
+        sale: { select: { id: true } },
         items: { orderBy: { createdAt: "asc" }, include: { staff: { select: { name: true } } } },
       },
     }),
@@ -408,7 +409,7 @@ export default async function AgendaPage({
           lookups={lookups}
         />
       ) : (
-        <VistaLista citas={citas} hoy={hoy} />
+        <VistaLista citas={citas} hoy={hoy} lookups={lookups} />
       )}
     </>
   );
@@ -416,7 +417,31 @@ export default async function AgendaPage({
 
 /* --- Semana ---------------------------------------------------------------- */
 
-type Citas = Parameters<typeof VistaLista>[0]["citas"];
+type CitaConRelaciones = {
+  id: string;
+  code: string;
+  status: string;
+  branchId: string;
+  serviceId: string;
+  staffId: string | null;
+  clientName: string;
+  clientPhone: string;
+  clientEmail: string | null;
+  notes: string | null;
+  internalNotes: string | null;
+  priceOverride: number | null;
+  paymentMethod: string | null;
+  depositPaid: number;
+  curlType: string | null;
+  firstVisit: boolean;
+  startsAt: Date;
+  endsAt: Date;
+  service: { name: string; price: number };
+  branch: { city: string };
+  staff: { name: string } | null;
+  sale: { id: string } | null;
+  items: RawItem[];
+};
 
 function VistaSemana({
   desde,
@@ -428,18 +453,7 @@ function VistaSemana({
 }: {
   desde: string;
   hoy: string;
-  citas: (Citas[number] & {
-    staff: { name: string } | null;
-    clientEmail: string | null;
-    branchId: string;
-    serviceId: string;
-    staffId: string | null;
-    priceOverride: number | null;
-    paymentMethod: string | null;
-    depositPaid: number;
-    internalNotes: string | null;
-    items: RawItem[];
-  })[];
+  citas: CitaConRelaciones[];
   bloqueos: { id: string; startsAt: Date; endsAt: Date; reason: string | null }[];
   horarios: { opensAt: string; closesAt: string; closed: boolean }[];
   lookups: Lookups;
@@ -481,6 +495,7 @@ function VistaSemana({
     endsAtIso: c.endsAt.toISOString(),
     items: aItemDTO(c.items),
     depositPaid: c.depositPaid,
+    saleId: c.sale?.id ?? null,
   }));
 
   // Un bloqueo puede abarcar varios días: se parte por día para pintarlo.
@@ -530,28 +545,7 @@ function VistaProfesionales({
   branchId: string;
   desde: string;
   hoy: string;
-  citas: {
-    id: string;
-    code: string;
-    status: string;
-    branchId: string;
-    serviceId: string;
-    clientName: string;
-    clientPhone: string;
-    clientEmail: string | null;
-    notes: string | null;
-    internalNotes: string | null;
-    priceOverride: number | null;
-    paymentMethod: string | null;
-    depositPaid: number;
-    curlType: string | null;
-    firstVisit: boolean;
-    staffId: string | null;
-    startsAt: Date;
-    endsAt: Date;
-    service: { name: string; price: number };
-    items: RawItem[];
-  }[];
+  citas: CitaConRelaciones[];
   bloqueos: {
     id: string;
     staffId: string | null;
@@ -591,8 +585,37 @@ function VistaProfesionales({
     citas,
   );
 
-  // Citas viejas sin profesional asignado no tienen dónde pintarse en esta
-  // vista (no sabemos de quién eran); en la práctica ya no debería haber.
+  // Citas sin profesional asignada: se muestran arriba en un banner clicable
+  // para que nunca queden invisibles mientras suman en el resumen superior.
+  const sinAsignar = citas
+    .filter((c) => c.staffId === null)
+    .map((c) => ({
+      id: c.id,
+      code: c.code,
+      branchId: c.branchId,
+      serviceId: c.serviceId,
+      staffId: null,
+      clientName: c.clientName,
+      clientPhone: c.clientPhone,
+      clientEmail: c.clientEmail,
+      notes: c.notes,
+      internalNotes: c.internalNotes,
+      servicio: c.service.name,
+      servicePrice: c.service.price,
+      paymentMethod: c.paymentMethod,
+      priceOverride: c.priceOverride,
+      status: c.status,
+      date: fechaBogota(c.startsAt),
+      inicioMin: aMinutos(horaBogota(c.startsAt)),
+      finMin: aMinutos(horaBogota(c.endsAt)),
+      firstVisit: c.firstVisit,
+      curlType: c.curlType,
+      endsAtIso: c.endsAt.toISOString(),
+      items: aItemDTO(c.items),
+      depositPaid: c.depositPaid,
+      saleId: c.sale?.id ?? null,
+    }));
+
   const citasProf: CitaProfesional[] = citas
     .filter((c): c is typeof c & { staffId: string } => c.staffId !== null)
     .map((c) => ({
@@ -619,6 +642,7 @@ function VistaProfesionales({
       endsAtIso: c.endsAt.toISOString(),
       items: aItemDTO(c.items),
       depositPaid: c.depositPaid,
+      saleId: c.sale?.id ?? null,
     }));
 
   const porStaff = new Map(staffSchedule.map((s) => [s.staffId, s]));
@@ -705,18 +729,21 @@ function VistaProfesionales({
   const ahoraMin = desde === hoy ? aMinutos(horaBogota(new Date())) : null;
 
   return (
-    <AgendaProfesionales
-      branchId={branchId}
-      fecha={desde}
-      profesionales={equipo}
-      citas={citasProf}
-      noDisponible={noDisponible}
-      habilitadas={extras}
-      desdeMin={desdeMin}
-      hastaMin={hastaMin}
-      ahoraMin={ahoraMin}
-      lookups={lookups}
-    />
+    <>
+      <CitasSinAsignarBanner citas={sinAsignar} lookups={lookups} />
+      <AgendaProfesionales
+        branchId={branchId}
+        fecha={desde}
+        profesionales={equipo}
+        citas={citasProf}
+        noDisponible={noDisponible}
+        habilitadas={extras}
+        desdeMin={desdeMin}
+        hastaMin={hastaMin}
+        ahoraMin={ahoraMin}
+        lookups={lookups}
+      />
+    </>
   );
 }
 
@@ -725,120 +752,50 @@ function VistaProfesionales({
 function VistaLista({
   citas,
   hoy,
+  lookups,
 }: {
-  citas: {
-    id: string;
-    code: string;
-    status: string;
-    clientName: string;
-    clientPhone: string;
-    curlType: string | null;
-    firstVisit: boolean;
-    notes: string | null;
-    startsAt: Date;
-    endsAt: Date;
-    service: { name: string; price: number };
-    branch: { city: string };
-  }[];
+  citas: CitaConRelaciones[];
   hoy: string;
+  lookups: Lookups;
 }) {
-  if (citas.length === 0) {
-    return (
-      <EmptyState
-        title="No hay reservas en este rango"
-        description="Las reservas que hagan desde el sitio aparecen aquí."
-      />
-    );
-  }
-
-  const porDia = new Map<string, typeof citas>();
+  const porDia = new Map<string, CitaConRelaciones[]>();
   for (const c of citas) {
     const f = fechaBogota(c.startsAt);
     porDia.set(f, [...(porDia.get(f) ?? []), c]);
   }
 
-  return (
-    <div className="space-y-8">
-      {[...porDia.entries()].map(([fecha, delDia]) => (
-        <section key={fecha}>
-          <h2 className="t-card mb-3 border-b border-stone pb-2 text-ink">
-            {tituloDia(fecha, hoy)}
-            <span className="ml-3 text-xs font-normal text-muted">
-              {delDia.length} {delDia.length === 1 ? "reserva" : "reservas"}
-            </span>
-          </h2>
+  const grupos: GrupoDia[] = [...porDia.entries()].map(([fecha, delDia]) => ({
+    fecha,
+    titulo: tituloDia(fecha, hoy),
+    citas: delDia.map((c) => ({
+      id: c.id,
+      code: c.code,
+      branchId: c.branchId,
+      serviceId: c.serviceId,
+      staffId: c.staffId,
+      date: fechaBogota(c.startsAt),
+      clientName: c.clientName,
+      clientPhone: c.clientPhone,
+      clientEmail: c.clientEmail,
+      notes: c.notes,
+      internalNotes: c.internalNotes,
+      servicio: c.service.name,
+      servicePrice: c.service.price,
+      priceOverride: c.priceOverride,
+      status: c.status,
+      paymentMethod: c.paymentMethod,
+      inicioMin: aMinutos(horaBogota(c.startsAt)),
+      finMin: aMinutos(horaBogota(c.endsAt)),
+      firstVisit: c.firstVisit,
+      curlType: c.curlType,
+      endsAtIso: c.endsAt.toISOString(),
+      items: aItemDTO(c.items),
+      depositPaid: c.depositPaid,
+      saleId: c.sale?.id ?? null,
+      ciudad: c.branch.city,
+      profesional: c.staff?.name ?? null,
+    })),
+  }));
 
-          <div className="divide-y divide-stone border border-stone bg-white">
-            {delDia.map((c) => (
-              <div
-                key={c.id}
-                className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center"
-              >
-                <div className="w-20 shrink-0">
-                  <p className="text-lg text-ink">{horaBogota(c.startsAt)}</p>
-                  <p className="t-small">{horaBogota(c.endsAt)}</p>
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-ink">
-                    {c.clientName}
-                    {c.firstVisit && (
-                      <span className="ml-2 bg-gold-500 px-1.5 py-0.5 text-[10px] font-semibold text-ink">
-                        Primera vez
-                      </span>
-                    )}
-                  </p>
-                  <p className="t-small mt-0.5">
-                    {c.service.name} · {c.branch.city}
-                  </p>
-                  <p className="t-small mt-0.5 text-clay">
-                    {c.clientPhone}
-                    {c.curlType && ` · rizo ${c.curlType.toLowerCase()}`}
-                    {` · ${c.code}`}
-                  </p>
-                  {c.notes && (
-                    <p className="t-small mt-1.5 border-l-2 border-stone pl-2 text-muted">
-                      {c.notes}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:shrink-0">
-                  <Badge tone={TONO[c.status] ?? "neutral"}>
-                    {ETIQUETA[c.status] ?? c.status}
-                  </Badge>
-
-                  <form action={cambiarEstado} className="flex min-w-0 items-center gap-2">
-                    <input type="hidden" name="id" value={c.id} />
-                    <select
-                      name="estado"
-                      defaultValue={c.status}
-                      aria-label={`Estado de la cita de ${c.clientName}`}
-                      className="admin-control !min-h-[38px] w-auto min-w-0 px-2 py-1.5 text-sm"
-                    >
-                      {/* "Atendida" se pone con "Finalizar cita" (genera la venta) y
-                          "Esperando abono" solo lo pone la reserva en línea. */}
-                      {Object.entries(ETIQUETA)
-                        .filter(([v]) => (v !== "ATENDIDA" && v !== "POR_PAGAR") || c.status === v)
-                        .map(([v, l]) => (
-                        <option key={v} value={v}>
-                          {l}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="submit"
-                      className="btn btn-outline btn-sm"
-                    >
-                      Guardar
-                    </button>
-                  </form>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  );
+  return <ListaCitas grupos={grupos} lookups={lookups} />;
 }

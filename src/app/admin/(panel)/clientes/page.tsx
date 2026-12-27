@@ -47,11 +47,22 @@ export default async function ClientesPage({
       email: true,
       appointments: {
         where: { branchId: { in: branchIds } },
-        select: { startsAt: true, status: true, priceOverride: true, service: { select: { price: true } } },
+        select: {
+          startsAt: true,
+          status: true,
+          priceOverride: true,
+          service: { select: { price: true } },
+          sale: { select: { id: true } },
+          items: { select: { unitPrice: true, quantity: true } },
+        },
       },
       sales: {
         where: { branchId: { in: branchIds } },
-        select: { createdAt: true, items: { select: { unitPrice: true, quantity: true } } },
+        select: {
+          createdAt: true,
+          appointmentId: true,
+          items: { select: { unitPrice: true, quantity: true, discount: true } },
+        },
       },
     },
   });
@@ -61,11 +72,19 @@ export default async function ClientesPage({
       ...c.appointments.map((a) => a.startsAt),
       ...c.sales.map((s) => s.createdAt),
     ];
-    const gastoCitas = c.appointments
-      .filter((a) => a.status === "ATENDIDA")
-      .reduce((acc, a) => acc + (a.priceOverride ?? a.service.price), 0);
+    // Las citas finalizadas con "Finalizar cita" ya viven en `sales`: solo se
+    // suman acá las atendidas sin venta vinculada para no contarlas dos veces.
+    const gastoCitasSinVenta = c.appointments
+      .filter((a) => a.status === "ATENDIDA" && !a.sale)
+      .reduce(
+        (acc, a) =>
+          acc +
+          (a.priceOverride ?? a.service.price) +
+          a.items.reduce((s, i) => s + i.unitPrice * i.quantity, 0),
+        0,
+      );
     const gastoVentas = c.sales.reduce(
-      (acc, s) => acc + s.items.reduce((a, i) => a + i.unitPrice * i.quantity, 0),
+      (acc, s) => acc + s.items.reduce((a, i) => a + i.unitPrice * i.quantity - i.discount, 0),
       0,
     );
 
@@ -74,10 +93,10 @@ export default async function ClientesPage({
       phone: c.phone,
       name: c.name,
       email: c.email,
-      // Cuenta toda interacción real: citas agendadas + ventas de mostrador.
-      totalVisitas: c.appointments.length + c.sales.length,
+      // Cuenta cada cita + ventas de mostrador (las ventas creadas al finalizar una cita no se duplican).
+      totalVisitas: c.appointments.length + c.sales.filter((s) => !s.appointmentId).length,
       visitasActivas: c.appointments.filter((a) => ESTADOS_ACTIVOS.includes(a.status)).length,
-      gastoTotal: gastoCitas + gastoVentas,
+      gastoTotal: gastoCitasSinVenta + gastoVentas,
       ultimaVisita:
         fechas.length > 0 ? new Date(Math.max(...fechas.map((f) => f.getTime()))).toISOString() : null,
       primeraVisita:
@@ -100,22 +119,20 @@ export default async function ClientesPage({
       />
 
       {sedes.length > 1 && (
-        <div className="mb-6 flex">
+        <div className="admin-chips mb-6">
           <Link
             href={enlace({ sede: undefined })}
-            className={`border px-4 py-2 text-sm transition-colors ${
-              !sedeId ? "border-[1.5px] border-[#1c6f75] bg-[#9ee5e7] font-semibold text-[#1f2725]" : "border-[1.5px] border-[#d3e3e1] bg-white text-[#3d4643] hover:border-[#1c6f75]"
-            }`}
+            aria-current={!sedeId ? "page" : undefined}
+            className="admin-chip"
           >
-            Ambas
+            Todos
           </Link>
           {sedes.map((s) => (
             <Link
               key={s.id}
               href={enlace({ sede: s.id })}
-              className={`border border-l-0 px-4 py-2 text-sm transition-colors ${
-                sedeId === s.id ? "border-[1.5px] border-[#1c6f75] bg-[#9ee5e7] font-semibold text-[#1f2725]" : "border-[1.5px] border-[#d3e3e1] bg-white text-[#3d4643] hover:border-[#1c6f75]"
-              }`}
+              aria-current={sedeId === s.id ? "page" : undefined}
+              className="admin-chip"
             >
               {s.city}
             </Link>

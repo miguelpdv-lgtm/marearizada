@@ -372,6 +372,9 @@ model Product {
   price           Int      @default(0) // COP
   compareAtPrice  Int?
   sku             String?  @unique
+  /// Código de barras EAN-13 interno (prefijo 200) generado automáticamente una
+  /// sola vez al crear el producto. No cambia al editar precio ni otros datos.
+  barcode         String   @unique
   stock           Int      @default(0)
   imageUrl        String?
   /// Fotos adicionales, en orden. La principal sigue siendo `imageUrl`: esta

@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 
 import { formatCOP } from "@/lib/format";
 import {
-  agregarProductoACita,
   agregarServicioACita,
+  cambiarCantidadProductoCita,
   cambiarPrecioItemCita,
   quitarItemCita,
   type ItemDTO,
 } from "./items-actions";
 import type { Lookups } from "./ReservaForm";
+import { AgregarProductosModal } from "./AgregarProductosModal";
 import { BuscadorCatalogo, type OpcionCatalogo } from "@/components/admin/BuscadorCatalogo";
 
 /** Colombia no tiene horario de verano: mismo desfase fijo que usa
@@ -23,8 +24,25 @@ const aHora = (iso: string) => {
   return local.toISOString().slice(11, 16);
 };
 
-/** Sección de "vender dentro de la cita": servicios adicionales (ocupan
- * tiempo real — se revisa disponibilidad) y productos (descuentan stock). */
+function IconoBarras({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="square"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M3 5v14M6 5v14M9 5v10M11 5v14M14 5v10M16 5v14M19 5v10M21 5v14" />
+    </svg>
+  );
+}
+
+/** Sección de "vender dentro de la cita": productos (pop-up con pistola de
+ * barras + buscador manual) y servicios adicionales (ocupan tiempo real — se
+ * revisa disponibilidad y se extiende `endsAt`). */
 export function AppointmentItemsForm({
   appointmentId,
   branchId,
@@ -55,12 +73,13 @@ export function AppointmentItemsForm({
   const [endsAt, setEndsAt] = useState(initialEndsAt);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<{ message: string; serviceId: string } | null>(null);
-
   const [warningStaff, setWarningStaff] = useState("");
+  const [modalProductos, setModalProductos] = useState(false);
+  const [mostrarServicio, setMostrarServicio] = useState(false);
 
-  const opciones = useMemo<OpcionCatalogo[]>(
-    () => [
-      ...lookups.servicios
+  const soloServicios = useMemo<OpcionCatalogo[]>(
+    () =>
+      lookups.servicios
         .filter((s) => !s.branchId || s.branchId === branchId)
         .map((s) => ({
           kind: "SERVICE" as const,
@@ -69,14 +88,7 @@ export function AppointmentItemsForm({
           price: s.price,
           durationMin: s.durationMin,
         })),
-      ...lookups.productos.map((p) => ({
-        kind: "PRODUCT" as const,
-        id: p.id,
-        name: p.name,
-        price: p.price,
-      })),
-    ],
-    [lookups.servicios, lookups.productos, branchId],
+    [lookups.servicios, branchId],
   );
 
   const equipoDeLaSede = useMemo(
@@ -108,16 +120,7 @@ export function AppointmentItemsForm({
         setWarningStaff(staffId);
         return;
       }
-      aplicar(r);
-    });
-  };
-
-  const agregarProducto = (productId: string, quantity: number, staffId: string) => {
-    setError(null);
-    startTransition(async () => {
-      const r = await agregarProductoACita(appointmentId, productId, quantity, staffId || undefined);
-      if ("warning" in r) return; // nunca ocurre para productos, pero satisface el tipo
-      aplicar(r);
+      if (aplicar(r)) setMostrarServicio(false);
     });
   };
 
@@ -130,11 +133,20 @@ export function AppointmentItemsForm({
     });
   };
 
+  const ajustarCantidad = (itemId: string, delta: number) => {
+    setError(null);
+    startTransition(async () => {
+      const r = await cambiarCantidadProductoCita(appointmentId, itemId, delta);
+      if ("warning" in r) return;
+      aplicar(r);
+    });
+  };
+
   const quitar = (itemId: string) => {
     setError(null);
     startTransition(async () => {
       const r = await quitarItemCita(appointmentId, itemId);
-      if ("warning" in r) return; // nunca ocurre al quitar, pero satisface el tipo
+      if ("warning" in r) return;
       aplicar(r);
     });
   };
@@ -146,8 +158,8 @@ export function AppointmentItemsForm({
       {items.length > 0 && (
         <div className="divide-y divide-stone border border-stone">
           {items.map((it) => (
-            <div key={it.id} className="flex items-center justify-between gap-3 px-3 py-2">
-              <div className="min-w-0">
+            <div key={it.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
+              <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-ink">
                   {it.quantity > 1 ? `${it.quantity}× ` : ""}
                   {it.name}
@@ -159,7 +171,32 @@ export function AppointmentItemsForm({
                 </p>
               </div>
               {!bloqueado && (
-                <div className="flex shrink-0 items-center gap-3">
+                <div className="flex shrink-0 items-center gap-2.5">
+                  {it.kind === "PRODUCT" && (
+                    <div className="inline-flex items-center rounded-[3px] border border-stone bg-white">
+                      <button
+                        type="button"
+                        disabled={pending}
+                        aria-label={`Quitar una unidad de ${it.name}`}
+                        onClick={() => ajustarCantidad(it.id, -1)}
+                        className="flex h-7 w-7 items-center justify-center text-sm font-bold text-ink hover:bg-cream disabled:opacity-50"
+                      >
+                        −
+                      </button>
+                      <span className="min-w-[1.75rem] px-1 text-center text-xs font-semibold text-ink tabular-nums">
+                        {it.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        aria-label={`Agregar una unidad de ${it.name}`}
+                        onClick={() => ajustarCantidad(it.id, 1)}
+                        className="flex h-7 w-7 items-center justify-center text-sm font-bold text-ink hover:bg-cream disabled:opacity-50"
+                      >
+                        +
+                      </button>
+                    </div>
+                  )}
                   {/* El precio de un servicio se ajusta acá: los de precio
                       variable ("desde…") se cobran según el caso. */}
                   {it.kind === "SERVICE" && (
@@ -183,7 +220,7 @@ export function AppointmentItemsForm({
           ))}
           <div className="flex items-center justify-between px-3 py-2">
             <p className="text-xs text-muted">Termina a las {aHora(endsAt)}</p>
-            <p className="text-sm text-ink">Adicionales: {formatCOP(total)}</p>
+            <p className="text-sm text-ink tabular-nums">Adicionales: {formatCOP(total)}</p>
           </div>
         </div>
       )}
@@ -206,16 +243,60 @@ export function AppointmentItemsForm({
       )}
 
       {!bloqueado && (
-      <BuscadorCatalogo
-        opciones={opciones}
-        equipo={equipoDeLaSede}
-        profesionalInicial={staffIdCita ?? ""}
-        disabled={pending}
-        onAgregar={(o, cantidad, staffId) => {
-          if (o.kind === "SERVICE") agregarServicio(o.id, staffId, false);
-          else agregarProducto(o.id, cantidad, staffId);
-        }}
-      />
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setModalProductos(true)}
+              disabled={pending}
+              className="btn btn-primary btn-sm flex-1 justify-center gap-2 sm:flex-none"
+            >
+              <IconoBarras className="h-4 w-4" />
+              Añadir productos
+            </button>
+            <button
+              type="button"
+              onClick={() => setMostrarServicio((v) => !v)}
+              disabled={pending}
+              className="btn btn-outline btn-sm flex-1 justify-center sm:flex-none"
+            >
+              {mostrarServicio ? "Ocultar servicios" : "+ Añadir servicio adicional"}
+            </button>
+          </div>
+
+          {mostrarServicio && (
+            <div className="rounded-[6px] border border-stone bg-[#f2f8f7] p-3">
+              <BuscadorCatalogo
+                opciones={soloServicios}
+                equipo={equipoDeLaSede}
+                profesionalInicial={staffIdCita ?? ""}
+                conCantidad={false}
+                placeholder="Buscar servicio adicional por nombre…"
+                disabled={pending}
+                onAgregar={(o, _cantidad, staffId) => {
+                  if (o.kind === "SERVICE") agregarServicio(o.id, staffId, false);
+                }}
+              />
+            </div>
+          )}
+
+          <AgregarProductosModal
+            abierto={modalProductos}
+            onClose={() => setModalProductos(false)}
+            appointmentId={appointmentId}
+            branchId={branchId}
+            productos={lookups.productos}
+            equipo={equipoDeLaSede}
+            staffIdInicial={staffIdCita ?? ""}
+            items={items}
+            onItemsChange={(nuevosItems, nuevoFin) => {
+              setItems(nuevosItems);
+              onItemsChange?.(nuevosItems);
+              setEndsAt(nuevoFin);
+              router.refresh();
+            }}
+          />
+        </div>
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-﻿import { CardHeader, PageHeader, Table, Td, Th } from "@/components/admin/ui";
+import { CardHeader, PageHeader, Table, Td, Th } from "@/components/admin/ui";
 import { CategoryForm } from "@/components/admin/CategoryForm";
 import { DeleteButton } from "@/components/admin/form";
 import { prisma } from "@/lib/db";
@@ -8,6 +8,7 @@ export const metadata = { title: "Categorías de productos" };
 
 export default async function ProductCategoriesPage() {
   const categories = await prisma.productCategory.findMany({
+    where: { slug: { not: "catalogo-prueba-shop" } },
     orderBy: { order: "asc" },
     include: { _count: { select: { products: true } } },
   });

@@ -9,6 +9,7 @@ import { requireUserForAction } from "@/lib/auth";
 import { sedesPermitidas } from "@/lib/branchAccess";
 import { CAUSAS_AJUSTE, canManageContent } from "@/lib/constants";
 import { slugify } from "@/lib/format";
+import { generarCodigoBarras } from "@/lib/barcodes";
 import { moverStock } from "@/lib/stock";
 import {
   bool,
@@ -98,7 +99,23 @@ export async function createProduct(
     }));
     const stockTotal = stockPorSede.reduce((a, s) => a + s.stock, 0);
 
-    const producto = await prisma.product.create({ data: { ...data, stock: stockTotal } });
+    let producto: { id: string } | null = null;
+    for (let intento = 0; intento < 5 && !producto; intento++) {
+      try {
+        producto = await prisma.product.create({
+          data: { ...data, barcode: generarCodigoBarras(), stock: stockTotal },
+          select: { id: true },
+        });
+      } catch (e) {
+        const err = e as { code?: string; meta?: { target?: string[] | string } };
+        const target = Array.isArray(err.meta?.target) ? err.meta.target.join(",") : String(err.meta?.target ?? "");
+        if (err.code === "P2002" && target.includes("barcode") && intento < 4) continue;
+        throw e;
+      }
+    }
+    if (!producto) {
+      return { error: "No pudimos generar un código de barras único. Inténtalo de nuevo." };
+    }
 
     await prisma.productStock.createMany({
       data: stockPorSede.map((s) => ({ productId: producto.id, branchId: s.branchId, stock: s.stock })),

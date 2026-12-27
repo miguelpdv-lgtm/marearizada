@@ -1,7 +1,10 @@
-﻿"use client";
+"use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import type { Product, ProductCategory } from "@prisma/client";
 
+import { CodigoBarras } from "@/components/admin/CodigoBarras";
 import {
   AdminForm,
   Field,
@@ -31,6 +34,18 @@ export function ProductForm({
   submitLabel?: string;
   extra?: React.ReactNode;
 }) {
+  const [copiado, setCopiado] = useState(false);
+
+  const copiarCodigo = async (codigo: string) => {
+    try {
+      await navigator.clipboard.writeText(codigo);
+      setCopiado(true);
+      window.setTimeout(() => setCopiado(false), 2000);
+    } catch {
+      setCopiado(false);
+    }
+  };
+
   return (
     <AdminForm
       action={action}
@@ -134,11 +149,60 @@ export function ProductForm({
               />
             </Field>
 
-            <Field label="SKU" name="sku" errors={errors}>
+            <Field label="SKU (opcional)" name="sku" errors={errors}>
               <Input name="sku" defaultValue={product?.sku ?? ""} />
             </Field>
 
+            <div>
+              <p className="admin-label">Código de barras</p>
+              <div className="admin-control flex items-center bg-[#f2f8f7] font-mono text-sm text-ink">
+                {product ? product.barcode : "Automático (EAN-13)"}
+              </div>
+              <p className="mt-1.5 text-xs text-muted">
+                {product
+                  ? "Fijo: no cambia al editar el producto."
+                  : "La página lo genera al crear el producto."}
+              </p>
+            </div>
           </div>
+
+          {product && (
+            <div className="admin-card flex flex-col gap-5 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="admin-kicker">Código de barras EAN-13</p>
+                  <span className="inline-flex items-center rounded-[2px] bg-[#effbfb] px-2 py-0.5 text-[11px] font-semibold tracking-[0.04em] text-[#1c6f75] uppercase">
+                    Fijo · no cambia al editar
+                  </span>
+                </div>
+                <p className="font-mono text-sm font-semibold text-ink">{product.barcode}</p>
+                <p className="text-xs text-muted">
+                  Compatible con la pistola lectora USB. Puedes cambiar el precio, nombre o
+                  descripción sin que este código cambie ni tengas que reimprimir etiquetas.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => copiarCodigo(product.barcode)}
+                    className="btn btn-outline btn-sm"
+                  >
+                    {copiado ? "Copiado ✓" : "Copiar código"}
+                  </button>
+                  <Link
+                    href={`/admin/etiqueta/${product.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary btn-sm"
+                  >
+                    Imprimir etiquetas
+                  </Link>
+                </div>
+              </div>
+              <div className="shrink-0 rounded-[6px] border border-[#d3e3e1] bg-white p-3">
+                <CodigoBarras value={product.barcode} height={48} className="h-auto w-56" />
+              </div>
+            </div>
+          )}
 
           {product ? (
             <p className="t-small">

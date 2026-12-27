@@ -22,7 +22,17 @@ export type LookupServicio = {
   branchId: string | null;
 };
 export type ClienteConocido = { name: string; phone: string; email: string | null };
-export type LookupProducto = { id: string; name: string; price: number };
+export type LookupProducto = {
+  id: string;
+  name: string;
+  brand: string | null;
+  size: string | null;
+  price: number;
+  barcode: string;
+  sku: string | null;
+  imageUrl: string | null;
+  stockByBranch: Record<string, number>;
+};
 
 export type Lookups = {
   sedes: LookupSede[];

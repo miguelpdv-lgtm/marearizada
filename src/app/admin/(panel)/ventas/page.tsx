@@ -29,6 +29,7 @@ type VentaFila = {
   tipo: string;
   origen: string;
   href?: string;
+  reciboHref?: string;
 };
 
 export default async function VentasPage({
@@ -103,6 +104,7 @@ export default async function VentasPage({
       tipo: venta.appointmentId ? "Cita" : "Venta",
       origen: venta.appointmentId ? "Agenda" : "Mostrador",
       href: `/admin/ventas/${venta.id}`,
+      reciboHref: `/admin/recibo/${venta.id}?autoprint=1`,
     })),
     ...servicios.map((servicio) => ({
       id: `servicio-${servicio.id}`,
@@ -165,20 +167,18 @@ export default async function VentasPage({
       <div className="admin-card mb-8 flex flex-wrap items-end gap-4 bg-paper p-5 sm:p-6">
         <div>
           <p className="admin-kicker mb-2">Período</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="admin-chips">
             <Link
               href={enlace({ fecha: hoy })}
-              className={`rounded-lg border px-4 py-2 text-sm transition-colors ${
-                fecha === hoy ? "border-[1.5px] border-[#1c6f75] bg-[#9ee5e7] font-semibold text-[#1f2725]" : "border-[1.5px] border-[#d3e3e1] bg-white text-[#3d4643] hover:border-[#1c6f75]"
-              }`}
+              aria-current={fecha === hoy ? "page" : undefined}
+              className="admin-chip"
             >
               Hoy
             </Link>
             <Link
               href={enlace({ fecha: "todo" })}
-              className={`rounded-lg border px-4 py-2 text-sm transition-colors ${
-                fecha === null ? "border-[1.5px] border-[#1c6f75] bg-[#9ee5e7] font-semibold text-[#1f2725]" : "border-[1.5px] border-[#d3e3e1] bg-white text-[#3d4643] hover:border-[#1c6f75]"
-              }`}
+              aria-current={fecha === null ? "page" : undefined}
+              className="admin-chip"
             >
               Todo el histórico
             </Link>
@@ -196,7 +196,7 @@ export default async function VentasPage({
               className="admin-control min-w-44 px-3 py-2 text-sm font-normal normal-case tracking-normal"
             />
           </label>
-          <button type="submit" className="btn btn-outline rounded-lg px-4 py-2 text-[11px]">
+          <button type="submit" className="btn btn-outline btn-sm">
             Aplicar
           </button>
         </form>
@@ -269,7 +269,19 @@ export default async function VentasPage({
                 <Td className="hidden sm:table-cell"><span className="rounded-full border border-stone bg-sand/50 px-2.5 py-1 text-[10px] tracking-[0.08em] text-muted uppercase">{fila.origen}</span></Td>
                 <Td className="text-right">
                   {fila.href ? (
-                    <Link href={fila.href} className="text-[10px] tracking-[0.14em] text-ink uppercase transition-colors hover:text-marea">Ver</Link>
+                    <div className="flex justify-end gap-3 whitespace-nowrap">
+                      {fila.reciboHref && (
+                        <a
+                          href={fila.reciboHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] tracking-[0.14em] text-muted uppercase transition-colors hover:text-marea"
+                        >
+                          Imprimir
+                        </a>
+                      )}
+                      <Link href={fila.href} className="text-[10px] tracking-[0.14em] text-ink uppercase transition-colors hover:text-marea">Ver</Link>
+                    </div>
                   ) : (
                     <span className="text-[10px] tracking-[0.14em] text-clay uppercase">Importada</span>
                   )}

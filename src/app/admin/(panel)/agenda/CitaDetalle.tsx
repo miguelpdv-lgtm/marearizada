@@ -47,6 +47,8 @@ export type CitaEditable = {
   items: ItemDTO[];
   /** Abono pagado en línea al reservar. */
   depositPaid?: number;
+  /** Venta creada al finalizar la cita (para imprimir recibo o abrir detalle). */
+  saleId?: string | null;
 };
 
 const aHora = (min: number) =>
@@ -148,6 +150,7 @@ export function CitaDetalle({
             precioActual={cita.priceOverride ?? cita.servicePrice}
             metodoPagoActual={cita.paymentMethod}
             abono={cita.depositPaid ?? 0}
+            saleId={cita.saleId}
             items={items}
             onListo={onClose}
           />
@@ -216,7 +219,7 @@ export function CitaDetalle({
 
           <details className="border-t border-stone pt-4" open={!finalizada}>
             <summary className="cursor-pointer text-xs tracking-[0.12em] text-muted uppercase">
-              {finalizada ? "Lo que se vendió" : "Vender: servicios y productos adicionales"}
+              {finalizada ? "Lo que se vendió" : "Venta en la cita: productos y servicios"}
             </summary>
             <div className="mt-4">
               <AppointmentItemsForm
