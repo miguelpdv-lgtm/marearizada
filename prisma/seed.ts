@@ -16,6 +16,8 @@ const prisma = new PrismaClient();
 
 const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@marearizada.local";
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD;
+const TEST_ADMIN_EMAIL = process.env.SEED_TEST_ADMIN_EMAIL?.trim().toLowerCase();
+const TEST_ADMIN_PASSWORD = process.env.SEED_TEST_ADMIN_PASSWORD;
 
 type Ajuste = {
   key: string;
@@ -196,6 +198,23 @@ async function main() {
       },
     });
     console.log(`  OK Usuario administrador: ${admin.email}`);
+  }
+
+  if (TEST_ADMIN_EMAIL && TEST_ADMIN_PASSWORD) {
+    const passwordHash = await bcrypt.hash(TEST_ADMIN_PASSWORD, 10);
+    const testAdmin = await prisma.user.upsert({
+      where: { email: TEST_ADMIN_EMAIL },
+      update: { role: "ADMIN", active: true, passwordHash },
+      create: {
+        email: TEST_ADMIN_EMAIL,
+        name: "Admin de Pruebas",
+        role: "ADMIN",
+        passwordHash,
+        active: true,
+        branches: { connect: { id: sede.id } },
+      },
+    });
+    console.log(`  OK Usuario administrador de prueba: ${testAdmin.email}`);
   }
 
   console.log("\nListo. Panel: http://localhost:3000/admin\n");
