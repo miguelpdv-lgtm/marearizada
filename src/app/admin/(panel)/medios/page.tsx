@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/ui";
 import { prisma } from "@/lib/db";
 import { storageConfigurado } from "@/lib/storage";
@@ -6,6 +7,7 @@ import { MediaSlotForm } from "./MediaSlotForm";
 export const metadata = { title: "Espacios de medios" };
 
 export default async function MediaAdminPage() {
+  await requireUser();
   // "pagina.blog" era la portada del blog, que ya no existe. La fila se
   // deja en la base (con su archivo, si tiene) pero no se muestra.
   const slots = await prisma.mediaSlot.findMany({

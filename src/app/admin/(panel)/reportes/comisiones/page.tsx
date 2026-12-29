@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 
 import { EmptyState, PageHeader, Table, Td, Th } from "@/components/admin/ui";
@@ -25,7 +26,11 @@ export default async function ComisionesPage({
   const fecha = sp.fecha && /^\d{4}-\d{2}-\d{2}$/.test(sp.fecha) ? sp.fecha : hoy;
   const { desde, hasta } = rangoPeriodo(periodo, fecha);
 
-  const user = await requireUser();
+  const user = await requireUser(true);
+  if (user.role === "STAFF") {
+    if (!user.member?.canViewCommissions) redirect("/admin/agenda");
+    redirect(`/admin/reportes/comisiones/${user.member.id}?periodo=${periodo}&fecha=${fecha}`);
+  }
   const todasLasSedes = await prisma.branch.findMany({
     where: { active: true },
     orderBy: { order: "asc" },

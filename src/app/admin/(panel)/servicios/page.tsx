@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -26,6 +27,7 @@ export default async function ServicesAdminPage({
 }: {
   searchParams: Promise<{ q?: string; agenda?: string }>;
 }) {
+  await requireUser();
   const sp = await searchParams;
   const agenda =
     sp.agenda === "SALON" || sp.agenda === "NAILS" ? sp.agenda : undefined;

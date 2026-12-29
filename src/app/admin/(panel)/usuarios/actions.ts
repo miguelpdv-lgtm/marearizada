@@ -40,7 +40,7 @@ const passwordSchema = z
   .min(8, "La contraseña debe tener al menos 8 caracteres.");
 
 function revalidateUsers() {
-  revalidatePath("/admin/usuarios");
+  revalidatePath("/admin/equipo");
 }
 
 export async function createUser(
@@ -92,7 +92,7 @@ export async function createUser(
     });
 
     revalidateUsers();
-    redirect("/admin/usuarios?ok=creado");
+    redirect("/admin/equipo?ok=creado");
   });
 }
 
@@ -216,5 +216,5 @@ export async function deleteUser(formData: FormData) {
 
   await prisma.user.delete({ where: { id } });
   revalidateUsers();
-  redirect("/admin/usuarios?ok=eliminado");
+  redirect("/admin/equipo?ok=eliminado");
 }

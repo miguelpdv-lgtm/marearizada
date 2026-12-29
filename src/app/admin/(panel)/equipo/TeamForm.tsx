@@ -43,6 +43,7 @@ export function TeamForm({
   assignedServiceIds = [],
   businessHours,
   submitLabel,
+  acceso,
   extra,
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
@@ -56,6 +57,7 @@ export function TeamForm({
   /** Horario de todas las sedes, para sugerir un punto de partida sensato. */
   businessHours: BusinessHour[];
   submitLabel?: string;
+  acceso?: React.ReactNode;
   extra?: React.ReactNode;
 }) {
   const [branchId, setBranchId] = useState(member?.branchId ?? (branches.length === 1 ? branches[0].id : ""));
@@ -244,6 +246,7 @@ export function TeamForm({
               emptyHint="Elige un local arriba para ver sus servicios."
             />
           </div>
+          {acceso}
         </>
       )}
     </AdminForm>

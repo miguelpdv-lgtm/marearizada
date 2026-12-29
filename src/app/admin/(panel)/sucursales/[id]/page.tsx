@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/admin/ui";
@@ -13,6 +14,7 @@ export default async function EditBranchPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireUser();
   const { id } = await params;
   const branch = await prisma.branch.findUnique({ where: { id } });
 

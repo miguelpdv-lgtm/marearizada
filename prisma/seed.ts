@@ -1,12 +1,10 @@
 /**
  * Seed de Marea Rizada.
  *
- * Carga la configuración, una sede, el catálogo y el equipo. TODO lo que hay
- * aquí es CONTENIDO DE EJEMPLO: servicios, precios, duraciones, profesionales
- * y horarios se reemplazan desde el panel con los datos reales del salón antes
- * de publicar. Es reejecutable: los ajustes no pisan valores ya editados.
+ * Catálogo real y equipo de ejemplo. Conserva los datos editados.
  */
 
+import { serviciosReales } from "./catalogo/servicios";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -72,23 +70,6 @@ const CATEGORIAS = [
   { slug: "depilacion", name: "Depilación", description: "Depilación con cera.", order: 5, commissionPercent: 40, agenda: "NAILS" },
 ];
 
-const SERVICIOS = [
-  { categoria: "rizos", slug: "diagnostico-capilar", name: "Diagnóstico capilar", tagline: "Patrón, porosidad y plan", durationMin: 60, price: 60000 },
-  { categoria: "rizos", slug: "corte-rizo-a-rizo", name: "Corte rizo a rizo", tagline: "Corte en seco, mechón a mechón", durationMin: 90, price: 120000 },
-  { categoria: "rizos", slug: "hidratacion-profunda", name: "Hidratación profunda", tagline: "Según tu porosidad", durationMin: 75, price: 95000 },
-  { categoria: "rizos", slug: "asesoria-curly", name: "Asesoría curly", tagline: "Tu rutina en casa, paso a paso", durationMin: 45, price: 50000 },
-  { categoria: "nails", slug: "manicura-semipermanente", name: "Manicura semipermanente", tagline: "Esmaltado de larga duración", durationMin: 60, price: 45000 },
-  { categoria: "nails", slug: "manicura-tradicional", name: "Manicura tradicional", tagline: "Limpieza, forma y esmalte", durationMin: 45, price: 30000 },
-  { categoria: "nails", slug: "pedicura-spa", name: "Pedicura spa", tagline: "Exfoliación e hidratación", durationMin: 60, price: 50000 },
-  { categoria: "nails", slug: "retiro-y-nivelacion", name: "Retiro y nivelación", tagline: "Retiro seguro de producto", durationMin: 45, price: 25000 },
-  { categoria: "cejas", slug: "diseno-de-cejas", name: "Diseño de cejas", tagline: "Forma según tu rostro", durationMin: 30, price: 30000 },
-  { categoria: "cejas", slug: "laminado-de-cejas", name: "Laminado de cejas", tagline: "Cejas peinadas por semanas", durationMin: 60, price: 70000 },
-  { categoria: "pestanas", slug: "lifting-de-pestanas", name: "Lifting de pestañas", tagline: "Curvatura natural", durationMin: 60, price: 80000 },
-  { categoria: "pestanas", slug: "extensiones-de-pestanas", name: "Extensiones de pestañas", tagline: "Pelo a pelo", durationMin: 120, price: 150000 },
-  { categoria: "depilacion", slug: "depilacion-de-rostro", name: "Depilación de rostro", tagline: "Con cera", durationMin: 30, price: 25000 },
-  { categoria: "depilacion", slug: "depilacion-de-axilas", name: "Depilación de axilas", tagline: "Con cera", durationMin: 20, price: 20000 },
-];
-
 const EQUIPO = [
   { name: "Profesional A", imageUrl: "/equipo-ejemplo/profesional-a.jpg", role: "Estilista", specialty: "Rizos y corte en seco", categorias: ["rizos"], order: 1 },
   { name: "Profesional B", imageUrl: "/equipo-ejemplo/profesional-b.jpg", role: "Estilista", specialty: "Afro y coily, 4A a 4C", categorias: ["rizos"], order: 2 },
@@ -136,23 +117,23 @@ async function main() {
   }
 
   const serviciosPorCategoria: Record<string, string[]> = {};
-  for (const s of SERVICIOS) {
-    const { categoria: cat, ...datos } = s;
+  for (const [order, s] of serviciosReales.entries()) {
+    const { categoria: cat, name, durationMin, price, slug } = s;
     const row = await prisma.service.upsert({
       where: { slug: s.slug },
       update: {},
       create: {
-        ...datos,
-        description: `${s.tagline}. Servicio de ejemplo: reemplázalo con la descripción real.`,
+        name, durationMin, price, slug, order,
+        description: "",
         priceFrom: false,
-        bookable: true,
+        bookable: s.durationConfirmed,
         categoryId: categoria[cat],
         branchId: sede.id,
       },
     });
     (serviciosPorCategoria[cat] ??= []).push(row.id);
   }
-  console.log(`  OK ${SERVICIOS.length} servicios de ejemplo`);
+  console.log(`  OK ${serviciosReales.length} servicios del catálogo`);
 
   const serviciosDe = (cats: string[]) => cats.flatMap((c) => serviciosPorCategoria[c] ?? []);
   if ((await prisma.teamMember.count()) === 0) {

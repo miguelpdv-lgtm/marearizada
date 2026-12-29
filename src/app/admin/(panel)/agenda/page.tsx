@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { prisma } from "@/lib/db";
+import { MiAgenda } from "./MiAgenda";
 import { requireUser } from "@/lib/auth";
 import { sedeEfectiva, sedesPermitidas } from "@/lib/branchAccess";
 import {
@@ -148,7 +149,8 @@ export default async function AgendaPage({
     // clic para planear o buscar.
     sp.vista === "lista" ? "lista" : sp.vista === "semana" ? "semana" : "profesionales";
 
-  const user = await requireUser();
+  const user = await requireUser(true);
+  if (user.role === "STAFF") return <MiAgenda member={user.member} desde={sp.desde} />;
   // Las reservas en línea que no pagaron el abono a tiempo sueltan su cupo.
   await liberarVencidas();
   const lookupsCompletos = await lookupsReservaAdmin();

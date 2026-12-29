@@ -1,3 +1,4 @@
+import { Metrica } from "./Metrica";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/admin/ui";
@@ -92,6 +93,7 @@ export default async function ReportesPage({
         action={{ label: "Comisiones", href: "/admin/reportes/comisiones" }}
       />
 
+      {user.role === "ADMIN" && <Link className="btn btn-outline mb-5" href={`/admin/reportes/egresos?mes=${fecha.slice(0, 7)}`}>Ver egresos del mes</Link>}
       {/* Con un solo local no hay nada que filtrar. */}
       {sedes.length > 1 && (
         <div className="admin-chips mb-6">
@@ -179,20 +181,6 @@ export default async function ReportesPage({
           Medio más usado · {etiquetaMedio(masUsado.medio)} ({masUsado.veces} {masUsado.veces === 1 ? "pago" : "pagos"})
         </p>}
       </section>
-    </div>
-  );
-}
-
-function Metrica({ label, valor, delta, principal }: {
-  label: string; valor: string | number; delta?: number | null; principal?: boolean;
-}) {
-  return (
-    <div className={`min-w-0 p-4 sm:p-6 ${principal ? "bg-[#103639] text-white" : "bg-white text-ink"}`}>
-      <p className="text-sm font-medium">{label}</p>
-      <p className="mt-2 text-[clamp(1.1rem,1.9vw,1.8rem)] font-bold tracking-tight [overflow-wrap:anywhere]">{valor}</p>
-      {delta != null && <p className={`mt-1 text-xs font-semibold ${principal ? "text-[#9ee5e7]" : "text-[#25656b]"}`}>
-        {delta > 0 ? "+" : ""}{delta.toLocaleString("es-CO")} %
-      </p>}
     </div>
   );
 }

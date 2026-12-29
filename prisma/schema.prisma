@@ -23,6 +23,7 @@ datasource db {
 // ---------------------------------------------------------------------------
 
 model User {
+  member TeamMember?
   id           String    @id @default(cuid())
   email        String    @unique
   passwordHash String
@@ -651,6 +652,13 @@ model Promotion {
 // ---------------------------------------------------------------------------
 
 model TeamMember {
+  supplies SupplyAssignment[]
+  userId String? @unique
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  canReplaceService Boolean @default(true)
+  canAddServices Boolean @default(true)
+  canAddProducts Boolean @default(true)
+  canViewCommissions Boolean @default(true)
   id        String  @id @default(cuid())
   name      String
   role      String
@@ -886,4 +894,43 @@ model RateLimit {
 
   @@unique([action, key])
   @@index([blockedUntil])
+}
+
+model Supply {
+  id String @id @default(cuid())
+  name String
+  normalizedName String @unique
+  stock Int @default(0)
+  assignments SupplyAssignment[]
+}
+
+model SupplyAssignment {
+  id String @id @default(cuid())
+  supplyId String
+  supply Supply @relation(fields: [supplyId], references: [id])
+  staffId String
+  staff TeamMember @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  assignedAt DateTime @default(now())
+  exhaustedAt DateTime?
+  serviceCount Int?
+
+  @@index([staffId, exhaustedAt])
+  @@index([supplyId])
+}
+
+model ExpenseCategory {
+  id String @id @default(cuid())
+  name String
+  normalizedName String @unique
+  entries MonthlyExpense[]
+}
+
+model MonthlyExpense {
+  categoryId String
+  category ExpenseCategory @relation(fields: [categoryId], references: [id])
+  month String
+  amount Int
+
+  @@id([categoryId, month])
+  @@index([month])
 }

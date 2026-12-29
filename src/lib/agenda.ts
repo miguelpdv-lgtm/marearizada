@@ -516,10 +516,11 @@ export async function hayConflicto(
   inicio: Date,
   fin: Date,
   excludeAppointmentId?: string,
+  db: import("@prisma/client").Prisma.TransactionClient = prisma,
 ): Promise<boolean> {
   const [citaSolapada, bloqueoSede, bloqueoPersonal] = await Promise.all([
     staffId
-      ? prisma.appointment.findFirst({
+      ? db.appointment.findFirst({
           where: {
             staffId,
             ...ocupaAgenda(),
@@ -530,12 +531,12 @@ export async function hayConflicto(
           select: { id: true },
         })
       : null,
-    prisma.timeOff.findFirst({
+    db.timeOff.findFirst({
       where: { branchId, staffId: null, startsAt: { lt: fin }, endsAt: { gt: inicio } },
       select: { id: true },
     }),
     staffId
-      ? prisma.timeOff.findFirst({
+      ? db.timeOff.findFirst({
           where: { staffId, startsAt: { lt: fin }, endsAt: { gt: inicio } },
           select: { id: true },
         })

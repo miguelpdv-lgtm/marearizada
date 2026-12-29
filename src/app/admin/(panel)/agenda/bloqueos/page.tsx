@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { CardHeader, EmptyState, PageHeader } from "@/components/admin/ui";
 import { DeleteButton } from "@/components/admin/form";
 import { prisma } from "@/lib/db";
@@ -26,6 +27,7 @@ function esDiaCompleto(inicio: Date, fin: Date) {
 }
 
 export default async function BloqueosPage() {
+  await requireUser();
   const hoy = hoyBogota();
 
   const [sedes, bloqueos, equipo, habilitadas] = await Promise.all([

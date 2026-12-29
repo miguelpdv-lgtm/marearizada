@@ -20,7 +20,7 @@ export default async function NewUserPage() {
       <PageHeader
         title="Nuevo usuario"
         description="Crea el acceso al panel para alguien del equipo."
-        breadcrumb={{ label: "Usuarios", href: "/admin/usuarios" }}
+        breadcrumb={{ label: "Equipo", href: "/admin/equipo" }}
       />
       <UserForm
         action={createUser}

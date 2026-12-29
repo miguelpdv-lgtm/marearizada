@@ -66,7 +66,7 @@ export default async function LoginPage({
 
           <p className="mt-10 border-t border-[#d3e3e1] pt-6 text-xs font-normal text-muted">
             ¿Olvidaste tu contraseña? Pídele a quien administra el panel que te la restablezca desde{" "}
-            <span className="text-ink">Usuarios → Editar</span>.
+            <span className="text-ink">Equipo → Cuenta del panel</span>.
           </p>
 
           <Link

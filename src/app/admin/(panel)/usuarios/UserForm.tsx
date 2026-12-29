@@ -25,7 +25,7 @@ export function UserForm({
   extra,
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
-  user?: User;
+  user?: Omit<User, "passwordHash">;
   /** Sedes ya asignadas (edición). */
   branchIds?: string[];
   branches: { id: string; city: string }[];
@@ -40,7 +40,7 @@ export function UserForm({
     <AdminForm
       action={action}
       submitLabel={submitLabel}
-      cancelHref="/admin/usuarios"
+      cancelHref="/admin/equipo"
       extra={extra}
     >
       {(errors) => (
@@ -95,6 +95,7 @@ export function UserForm({
             </Select>
           </Field>
 
+          {role === "STAFF" && <p className="text-sm text-muted">El acceso requiere una ficha activa en Equipo y el mismo local. Asigna los permisos desde esa ficha.</p>}
           {role === "ADMIN" ? (
             <p className="t-small">
               Los administradores tienen acceso a todo el panel.

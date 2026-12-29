@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import Link from "next/link";
 import type { Promotion } from "@prisma/client";
 
@@ -51,6 +52,7 @@ function rango(p: Promotion) {
 }
 
 export default async function PromocionesPage() {
+  await requireUser();
   const promociones = await prisma.promotion.findMany({
     orderBy: [{ active: "desc" }, { createdAt: "desc" }],
     include: {

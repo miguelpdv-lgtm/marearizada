@@ -200,6 +200,7 @@ export const getRelatedProducts = cache(async (productId: string, categoryId: st
 
 export const getTeam = cache(async () =>
   prisma.teamMember.findMany({
+    omit: { userId: true, canReplaceService: true, canAddServices: true, canAddProducts: true, canViewCommissions: true },
     where: { active: true },
     orderBy: { order: "asc" },
     include: { branch: { select: { city: true } } },

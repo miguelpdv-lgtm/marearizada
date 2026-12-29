@@ -1,8 +1,9 @@
-﻿import Link from "next/link";
+import { requireUser } from "@/lib/auth";
+import { Cuentas } from "./Cuentas";
+import Link from "next/link";
 
 import {
   ActiveBadge,
-  DemoNotice,
   EmptyState,
   PageHeader,
   Table,
@@ -15,28 +16,22 @@ import { prisma } from "@/lib/db";
 export const metadata = { title: "Equipo" };
 
 export default async function TeamAdminPage() {
+  const user = await requireUser();
   const team = await prisma.teamMember.findMany({
     orderBy: { order: "asc" },
-    include: { branch: { select: { city: true } } },
+    include: {
+      branch: { select: { city: true } },
+      user: user.role === "ADMIN" && { select: { id: true, email: true, active: true } },
+    },
   });
-
-  const anyPhoto = team.some((m) => m.imageUrl);
 
   return (
     <>
       <PageHeader
         title="Equipo"
-        description="Las personas que aparecen en la sección “Conoce al equipo”."
+        description="Gestiona perfiles, horarios, servicios y accesos al panel."
         action={{ label: "Nuevo integrante", href: "/admin/equipo/nuevo" }}
       />
-
-      {!anyPhoto && team.length > 0 && (
-        <DemoNotice>
-          Los integrantes cargados son <strong>contenido de ejemplo</strong> del
-          seed inicial. Reemplaza los nombres, cargos y fotografías por los del
-          equipo real antes de publicar el sitio.
-        </DemoNotice>
-      )}
 
       {team.length === 0 ? (
         <EmptyState
@@ -51,6 +46,7 @@ export default async function TeamAdminPage() {
               <Th>Especialidad</Th>
               <Th>Local</Th>
               <Th>Estado</Th>
+              {user.role === "ADMIN" && <Th>Cuenta del panel</Th>}
               <Th className="text-right">Acciones</Th>
             </tr>
           </thead>
@@ -77,6 +73,13 @@ export default async function TeamAdminPage() {
                 <Td>
                   <ActiveBadge active={member.active} />
                 </Td>
+                {user.role === "ADMIN" && <Td>
+                  {member.user ? (
+                    <Link className="underline" href={`/admin/usuarios/${member.user.id}`}>
+                      {member.user.email}{!member.user.active && " (inactiva)"}
+                    </Link>
+                  ) : "Sin cuenta"}
+                </Td>}
                 <Td className="text-right">
                   <Link
                     href={`/admin/equipo/${member.id}`}
@@ -90,6 +93,7 @@ export default async function TeamAdminPage() {
           </tbody>
         </Table>
       )}
+      {user.role === "ADMIN" && <div className="mt-10"><Cuentas /></div>}
     </>
   );
 }

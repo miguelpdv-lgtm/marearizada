@@ -1,8 +1,10 @@
+import { requireUser } from "@/lib/auth";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/admin/ui";
 import { DeleteButton } from "@/components/admin/form";
 import { prisma } from "@/lib/db";
+import { Acceso } from "../Acceso";
 import { TeamForm } from "../TeamForm";
 import { deleteTeamMember, updateTeamMember } from "../actions";
 
@@ -13,11 +15,12 @@ export default async function EditTeamMemberPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const user = await requireUser();
   const { id } = await params;
 
   const [member, branches, services, schedule, staffServices, businessHours] =
     await Promise.all([
-      prisma.teamMember.findUnique({ where: { id } }),
+      prisma.teamMember.findUnique({ where: { id }, include: { _count: { select: { supplies: true } } } }),
       prisma.branch.findMany({ orderBy: { order: "asc" } }),
       prisma.service.findMany({
         where: { active: true },
@@ -42,6 +45,7 @@ export default async function EditTeamMemberPage({
       />
 
       <TeamForm
+        acceso={user.role === "ADMIN" && <Acceso member={member} />}
         action={update}
         member={member}
         branches={branches}
@@ -49,14 +53,16 @@ export default async function EditTeamMemberPage({
         schedule={schedule}
         assignedServiceIds={staffServices.map((s) => s.serviceId)}
         businessHours={businessHours}
-        extra={
+        extra={member._count.supplies > 0 ? (
+          <p className="text-sm text-muted">Para conservar el historial de insumos, puedes desactivar esta ficha.</p>
+        ) : (
           <form action={deleteTeamMember} className="ml-auto">
             <input type="hidden" name="id" value={member.id} />
             <DeleteButton
               confirmMessage={`¿Eliminar a ${member.name} del equipo mostrado en el sitio?`}
             />
           </form>
-        }
+        )}
       />
     </>
   );

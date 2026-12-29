@@ -32,6 +32,13 @@ Marea Rizada es un salón especializado en ondas, rizos y crespos en Cartagena. 
 
 `src/app/(landing)/BrandShell.tsx` comparte navbar sticky, footer y olas con las páginas públicas de la nueva web. `src/app/(landing)/portada.css` importa el sistema del sitio y define la identidad visual compartida. Landing, Nails, Shop, catálogos/detalles y todas las pantallas de agendamiento viven en `(landing)` para mantener esa navegación y no heredar el encabezado/pie anteriores de `(site)`.
 
+## Agenda y panel · diciembre de 2026
+
+- `/reservar` permite agendar un servicio en seis pasos, con fotos y próximos cupos. Los adicionales de uñas y cabello se solicitan en el salón.
+- `/admin/equipo` vincula las cuentas con profesionales y asigna permisos. STAFF ve su agenda, sus insumos y las comisiones autorizadas. Solo modifica servicios y productos permitidos en citas propias pendientes o confirmadas.
+- `/admin/insumos` controla existencias internas, entregas y rendimiento declarado al agotar una unidad. `/admin/reportes/egresos` conserva importes por concepto y mes.
+- Cambios probados en local. Producción pendiente de verificar. La cuenta de prueba y el catálogo local pertenecen a la base de desarrollo. No ejecutar el seed local contra los datos de producción.
+
 ## Servicios, agenda e indexación
 
 - Los registros activos y reservables de Supabase son la fuente de verdad para nombres, precios, duraciones y categorías públicas. `src/lib/servicios-publicos.ts` centraliza la consulta por agenda, excluye categorías/servicios inactivos y limita servicios con sede a la sede activa.

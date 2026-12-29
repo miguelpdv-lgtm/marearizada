@@ -26,19 +26,19 @@ export async function moverStock({
   cause: string;
   comment?: string | null;
   staffId?: string | null;
-}) {
-  const actual = await prisma.productStock.findUnique({
+}, db: import("@prisma/client").Prisma.TransactionClient = prisma) {
+  const actual = await db.productStock.findUnique({
     where: { productId_branchId: { productId, branchId } },
   });
   const before = actual?.stock ?? 0;
   const after = Math.max(0, before + delta);
 
-  await prisma.productStock.upsert({
+  await db.productStock.upsert({
     where: { productId_branchId: { productId, branchId } },
     update: { stock: after },
     create: { productId, branchId, stock: after },
   });
-  await prisma.stockMovement.create({
+  await db.stockMovement.create({
     data: {
       productId,
       branchId,
@@ -50,11 +50,11 @@ export async function moverStock({
     },
   });
 
-  const total = await prisma.productStock.aggregate({
+  const total = await db.productStock.aggregate({
     where: { productId },
     _sum: { stock: true },
   });
-  await prisma.product.update({
+  await db.product.update({
     where: { id: productId },
     data: { stock: total._sum.stock ?? 0 },
   });

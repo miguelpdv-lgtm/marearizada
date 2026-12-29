@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { requireUser } from "@/lib/auth";
+import Link from "next/link";
 
 import {
   ActiveBadge,
@@ -14,6 +15,7 @@ import { prisma } from "@/lib/db";
 export const metadata = { title: "Locales" };
 
 export default async function BranchesAdminPage() {
+  await requireUser();
   const branches = await prisma.branch.findMany({
     orderBy: { order: "asc" },
     include: { _count: { select: { team: true } } },

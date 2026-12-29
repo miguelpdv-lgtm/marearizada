@@ -23,6 +23,7 @@ export default async function EditUserPage({
   const [user, branches] = await Promise.all([
     prisma.user.findUnique({
       where: { id },
+      omit: { passwordHash: true },
       include: { branches: { select: { id: true } } },
     }),
     prisma.branch.findMany({ orderBy: { order: "asc" }, select: { id: true, city: true } }),
@@ -38,7 +39,7 @@ export default async function EditUserPage({
       <PageHeader
         title={user.name}
         description={user.email}
-        breadcrumb={{ label: "Usuarios", href: "/admin/usuarios" }}
+        breadcrumb={{ label: "Equipo", href: "/admin/equipo" }}
       />
 
       <UserForm

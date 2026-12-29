@@ -5,7 +5,7 @@ import { OkToast } from "@/components/admin/Toast";
 import { PanelShell, type GrupoNav } from "@/components/admin/PanelShell";
 import { requireUser } from "@/lib/auth";
 import { enviarRecordatoriosDelDia } from "@/lib/correo/recordatorio-dia";
-import { canManageSettings, canManageUsers } from "@/lib/constants";
+import { canManageSettings } from "@/lib/constants";
 import { logoutAction } from "@/app/admin/login/actions";
 
 /**
@@ -18,13 +18,22 @@ export default async function PanelLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await requireUser();
+  const user = await requireUser(true);
 
   // Primera entrada del día al panel: recordatorio "tu cita es hoy" a quien
   // tiene cita hoy. Corre después de responder, sin hacer esperar la página.
   after(enviarRecordatoriosDelDia);
 
-  const grupos: GrupoNav[] = [
+  const grupos: GrupoNav[] = user.role === "STAFF" ? [{
+    titulo: null,
+    items: [
+      { label: "Mi agenda", href: "/admin/agenda", icono: "agenda" },
+      ...(user.member ? [{ label: "Mis insumos", href: "/admin/insumos", icono: "productos" as const }] : []),
+      ...(user.member?.canViewCommissions ? [{
+        label: "Mis comisiones", href: `/admin/reportes/comisiones/${user.member.id}`, icono: "comisiones" as const,
+      }] : []),
+    ],
+  }] : [
     {
       titulo: null,
       items: [
@@ -38,6 +47,7 @@ export default async function PanelLayout({
       titulo: "Catálogo",
       items: [
         { label: "Servicios", href: "/admin/servicios", icono: "servicios" },
+        ...(user.role === "ADMIN" ? [{ label: "Bodega de insumos", href: "/admin/insumos", icono: "productos" as const }] : []),
         { label: "Productos", href: "/admin/productos", icono: "productos" },
         { label: "Promociones y cupones", href: "/admin/promociones", icono: "promociones" },
       ],
@@ -47,15 +57,13 @@ export default async function PanelLayout({
       items: [
         { label: "Equipo", href: "/admin/equipo", icono: "equipo" },
         { label: "Local", href: "/admin/sucursales", icono: "local" },
-        ...(canManageUsers(user.role)
-          ? [{ label: "Usuarios", href: "/admin/usuarios", icono: "usuarios" as const }]
-          : []),
       ],
     },
     {
       titulo: "Números",
       items: [
         { label: "Reportes", href: "/admin/reportes", icono: "reportes" },
+        ...(user.role === "ADMIN" ? [{ label: "Egresos", href: "/admin/reportes/egresos", icono: "reportes" as const }] : []),
         { label: "Comisiones", href: "/admin/reportes/comisiones", icono: "comisiones" },
       ],
     },

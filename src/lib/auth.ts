@@ -64,7 +64,14 @@ export async function verifySessionToken(token: string) {
   }
 }
 
+const memberSelect = {
+  id: true, branchId: true, active: true,
+  canReplaceService: true, canAddServices: true,
+  canAddProducts: true, canViewCommissions: true,
+} as const;
+
 export type SessionUser = {
+  member: import("@prisma/client").Prisma.TeamMemberGetPayload<{ select: typeof memberSelect }> | null;
   id: string;
   name: string;
   email: string;
@@ -96,6 +103,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       role: true,
       avatarUrl: true,
       active: true,
+      member: { select: memberSelect },
       branches: { select: { id: true } },
     },
   });
@@ -104,13 +112,19 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
 
   const { active: _active, branches, ...rest } = user;
   void _active;
-  return { ...rest, branchIds: branches.map((b) => b.id) };
+  const branchIds = branches.map((b) => b.id);
+  const member = rest.member;
+  if (rest.role === "STAFF" && (!member?.active || !member.branchId || !branchIds.includes(member.branchId))) {
+    return { ...rest, member: null, branchIds: [] };
+  }
+  return { ...rest, branchIds };
 });
 
 /** Para usar en layouts y páginas del panel. */
-export async function requireUser(): Promise<SessionUser> {
+export async function requireUser(allowStaff = false): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) redirect("/admin/login");
+  if (!allowStaff && user.role === "STAFF") redirect("/admin/agenda");
   return user;
 }
 

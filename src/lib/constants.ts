@@ -15,7 +15,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 export const ROLE_DESCRIPTION: Record<Role, string> = {
   ADMIN: "Acceso total: catálogo, contenido, usuarios y configuración.",
   EDITOR: "Gestiona servicios, productos y contenido del sitio.",
-  STAFF: "Solo consulta. Puede ver el panel sin editar.",
+  STAFF: "Agenda propia y permisos asignados en Equipo. Sin cancelaciones.",
 };
 
 export function canManageUsers(role: string) {

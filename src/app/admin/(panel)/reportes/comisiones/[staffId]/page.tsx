@@ -34,14 +34,16 @@ export default async function HistorialProfesionalPage({
   const fecha = sp.fecha && /^\d{4}-\d{2}-\d{2}$/.test(sp.fecha) ? sp.fecha : hoy;
   const { desde, hasta } = rangoPeriodo(periodo, fecha);
 
-  const user = await requireUser();
+  const user = await requireUser(true);
+  const propia = user.role === "STAFF";
+  if (propia && (!user.member?.canViewCommissions || user.member.id !== staffId)) notFound();
   const todasLasSedes = await prisma.branch.findMany({
     where: { active: true },
     orderBy: { order: "asc" },
     select: { id: true, city: true },
   });
   const sedes = sedesPermitidas(user, todasLasSedes);
-  const sedeId = sedeEfectiva(sedes, sp.sede);
+  const sedeId = propia ? user.member!.branchId! : sedeEfectiva(sedes, sp.sede);
 
   const profesional = await prisma.teamMember.findUnique({
     where: { id: staffId },
@@ -80,7 +82,7 @@ export default async function HistorialProfesionalPage({
       <PageHeader
         title={profesional.name}
         description={`Historial de ${etiquetaPeriodo(periodo, fecha).toLowerCase()} · ${profesional.branch?.city ?? ""}`}
-        breadcrumb={{ label: "Comisiones", href: enlace({}, "/admin/reportes/comisiones") }}
+        breadcrumb={propia ? undefined : { label: "Comisiones", href: enlace({}, "/admin/reportes/comisiones") }}
       />
 
       <PeriodoSwitcher
@@ -92,14 +94,14 @@ export default async function HistorialProfesionalPage({
           hoy: enlace({ fecha: undefined }),
           siguiente: enlace({ fecha: moverPeriodo(periodo, fecha, 1) }),
         }}
-        extra={
+        extra={!propia && (
           <a
             href={enlaceExportar()}
             className="btn btn-outline px-4 py-2 text-xs"
           >
             Descargar CSV
           </a>
-        }
+        )}
       />
 
       <div className="mb-6 grid gap-px border border-stone bg-stone sm:grid-cols-4">
@@ -133,7 +135,7 @@ export default async function HistorialProfesionalPage({
               <tr key={l.id} className="transition-colors hover:bg-[#effbfb]">
                 <Td className="whitespace-nowrap text-sm text-ink">{formatDateTime(l.fecha)}</Td>
                 <Td className="text-sm text-muted">
-                  {l.href ? (
+                  {l.href && !propia ? (
                     <Link href={l.href} className="underline-offset-2 hover:text-marea hover:underline">
                       {l.origen} {l.codigo}
                     </Link>

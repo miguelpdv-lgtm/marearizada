@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { prisma } from "@/lib/db";
-import { requireUserForAction } from "@/lib/auth";
+import type { Prisma } from "@prisma/client";
+import { hashPassword, requireUserForAction } from "@/lib/auth";
 import { canManageContent } from "@/lib/constants";
 import {
   bool,
@@ -48,11 +49,11 @@ function readSchedule(formData: FormData) {
 }
 
 /** Guarda horario y servicios de un profesional ya creado. */
-async function guardarHorarioYServicios(staffId: string, formData: FormData) {
+async function guardarHorarioYServicios(tx: Prisma.TransactionClient, staffId: string, formData: FormData) {
   const horario = readSchedule(formData);
   await Promise.all(
     horario.map((h) =>
-      prisma.staffSchedule.upsert({
+      tx.staffSchedule.upsert({
         where: { staffId_weekday: { staffId, weekday: h.weekday } },
         update: { opensAt: h.opensAt, closesAt: h.closesAt, closed: h.closed },
         create: { staffId, ...h },
@@ -61,9 +62,9 @@ async function guardarHorarioYServicios(staffId: string, formData: FormData) {
   );
 
   const serviceIds = formData.getAll("serviceIds").filter((v): v is string => typeof v === "string");
-  await prisma.staffService.deleteMany({ where: { staffId } });
+  await tx.staffService.deleteMany({ where: { staffId } });
   if (serviceIds.length > 0) {
-    await prisma.staffService.createMany({
+    await tx.staffService.createMany({
       data: serviceIds.map((serviceId) => ({ staffId, serviceId })),
       skipDuplicates: true,
     });
@@ -76,50 +77,79 @@ function revalidateSite() {
   revalidatePath("/admin/agenda");
 }
 
-export async function createTeamMember(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  return runAction(async () => {
-    await requireUserForAction(canManageContent);
+async function guardarIntegrante(formData: FormData, id?: string): Promise<ActionState> {
+  const actor = await requireUserForAction(canManageContent);
+  const data = readForm(formData);
+  const parsed = schema.safeParse(data);
+  if (!parsed.success) return zodToState(parsed.error);
 
-    const data = readForm(formData);
-    const parsed = schema.safeParse(data);
-    if (!parsed.success) return zodToState(parsed.error);
+  const gestionar = actor.role === "ADMIN" && formData.has("userId");
+  const cuenta = gestionar ? optionalStr(formData, "userId") : null;
+  if (cuenta && !data.branchId) return { error: "Selecciona el local de la cuenta." };
 
-    const creado = await prisma.teamMember.create({ data });
-    await guardarHorarioYServicios(creado.id, formData);
-    revalidateSite();
-    redirect("/admin/equipo?ok=creado");
+  const email = str(formData, "email").toLowerCase();
+  const password = str(formData, "password");
+  if (cuenta === "nueva" && (!z.string().email().safeParse(email).success || password.length < 8)) {
+    return { error: "Escribe un correo válido y una contraseña de al menos 8 caracteres." };
+  }
+  const passwordHash = cuenta === "nueva" ? await hashPassword(password) : null;
+
+  await prisma.$transaction(async tx => {
+    const anterior = id ? await tx.teamMember.findUniqueOrThrow({ where: { id } }) : null;
+    if (actor.role !== "ADMIN" && anterior?.userId &&
+        (data.branchId !== anterior.branchId || data.active !== anterior.active)) {
+      throw new Error("Solo administración puede cambiar el local o estado de una ficha vinculada.");
+    }
+    let userId = cuenta;
+    if (passwordHash) {
+      if (await tx.user.findUnique({ where: { email } })) throw new Error("Ese correo ya tiene cuenta. Vincúlala desde la lista.");
+      const creada = await tx.user.create({
+        data: { email, passwordHash, name: data.name, role: "STAFF", branches: { connect: { id: data.branchId! } } },
+      });
+      userId = creada.id;
+    } else if (cuenta) {
+      const usuario = await tx.user.findUnique({ where: { id: cuenta }, include: { member: true } });
+      if (!usuario || (usuario.member && usuario.member.id !== id)) throw new Error("Cuenta no disponible.");
+      if (usuario.role !== "STAFF") {
+        if (anterior?.userId !== cuenta) throw new Error("Elige una cuenta del equipo.");
+      } else {
+        await tx.user.update({ where: { id: cuenta }, data: { branches: { set: [{ id: data.branchId! }] } } });
+      }
+    }
+    const acceso = gestionar ? {
+      userId,
+      canViewCommissions: !userId || bool(formData, "canViewCommissions"),
+      canAddProducts: !userId || bool(formData, "canAddProducts"),
+      canAddServices: !userId || bool(formData, "canAddServices"),
+      canReplaceService: !userId || bool(formData, "canReplaceService"),
+    } : {};
+    const ficha = { ...data, ...acceso };
+    const member = id
+      ? await tx.teamMember.update({ where: { id }, data: ficha })
+      : await tx.teamMember.create({ data: ficha });
+    await guardarHorarioYServicios(tx, member.id, formData);
   });
+  revalidateSite();
+  if (id && cuenta === "nueva") redirect(`/admin/equipo/${id}?ok=actualizado`);
+  if (!id) redirect("/admin/equipo?ok=creado");
+  return { ok: true, message: "Integrante actualizado." };
 }
 
-export async function updateTeamMember(
-  id: string,
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  return runAction(async () => {
-    await requireUserForAction(canManageContent);
+export async function createTeamMember(_prev: ActionState, formData: FormData) {
+  return runAction(() => guardarIntegrante(formData));
+}
 
-    const data = readForm(formData);
-    const parsed = schema.safeParse(data);
-    if (!parsed.success) return zodToState(parsed.error);
-
-    await prisma.teamMember.update({ where: { id }, data });
-    await guardarHorarioYServicios(id, formData);
-    revalidateSite();
-    return { ok: true, message: "Integrante actualizado." };
-  });
+export async function updateTeamMember(id: string, _prev: ActionState, formData: FormData) {
+  return runAction(() => guardarIntegrante(formData, id));
 }
 
 export async function deleteTeamMember(formData: FormData) {
-  await requireUserForAction(canManageContent);
+  const actor = await requireUserForAction(canManageContent);
 
   const id = str(formData, "id");
   if (!id) return;
 
-  await prisma.teamMember.delete({ where: { id } });
+  await prisma.teamMember.delete({ where: { id, AND: actor.role === "ADMIN" ? undefined : { userId: null } } });
   revalidateSite();
   redirect("/admin/equipo?ok=eliminado");
 }

@@ -1,0 +1,8 @@
+ALTER TABLE "TeamMember"
+  ADD COLUMN "userId" TEXT REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD COLUMN "canReplaceService" BOOLEAN NOT NULL DEFAULT true,
+  ADD COLUMN "canAddServices" BOOLEAN NOT NULL DEFAULT true,
+  ADD COLUMN "canAddProducts" BOOLEAN NOT NULL DEFAULT true,
+  ADD COLUMN "canViewCommissions" BOOLEAN NOT NULL DEFAULT true;
+
+CREATE UNIQUE INDEX "TeamMember_userId_key" ON "TeamMember"("userId");

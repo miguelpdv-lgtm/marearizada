@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/admin/ui";
@@ -14,6 +15,7 @@ export default async function EditarPromocionPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireUser();
   const { id } = await params;
 
   const [promocion, catalogo] = await Promise.all([

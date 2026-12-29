@@ -1,4 +1,5 @@
-﻿import { CardHeader, PageHeader, Table, Td, Th } from "@/components/admin/ui";
+import { requireUser } from "@/lib/auth";
+import { CardHeader, PageHeader, Table, Td, Th } from "@/components/admin/ui";
 import { DeleteButton } from "@/components/admin/form";
 import { prisma } from "@/lib/db";
 import { CategoryForm } from "@/components/admin/CategoryForm";
@@ -7,6 +8,7 @@ import { actualizarComisionCategoria, createServiceCategory, deleteServiceCatego
 export const metadata = { title: "Categorías de servicios" };
 
 export default async function ServiceCategoriesPage() {
+  await requireUser();
   const categories = await prisma.serviceCategory.findMany({
     orderBy: { order: "asc" },
     include: { _count: { select: { services: true } } },

@@ -11,11 +11,9 @@
  *   en /reservar hasta que se confirme la duración (se activan desde Servicios).
  * - Desactiva los servicios de ejemplo del seed; no borra nada.
  */
-import { readFileSync } from "node:fs";
+import { serviciosReales } from "./catalogo/servicios";
 
 import { PrismaClient } from "@prisma/client";
-
-type Fila = { name: string; categoria: string; price: number; durationMin: number; durationConfirmed: boolean };
 
 const prisma = new PrismaClient();
 const aplicar = process.argv.includes("--aplicar");
@@ -26,24 +24,17 @@ const DEMO = [
   "lifting-de-pestanas", "extensiones-de-pestanas", "depilacion-de-rostro", "depilacion-de-axilas",
 ];
 
-const slugify = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\$/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
 async function main() {
-  const filas: Fila[] = JSON.parse(readFileSync(new URL("./catalogo/servicios-reales.json", import.meta.url), "utf8"));
   const sede = await prisma.branch.findFirst({ orderBy: { createdAt: "asc" } });
   if (!sede) throw new Error("No hay sede: corre primero el seed.");
   const categorias = new Map((await prisma.serviceCategory.findMany()).map((c) => [c.slug, c.id]));
 
-  const usados = new Set<string>();
   const orden: Record<string, number> = {};
   let nuevos = 0, actualizados = 0, sinReserva = 0;
-  for (const f of filas) {
+  for (const f of serviciosReales) {
     const categoryId = categorias.get(f.categoria);
     if (!categoryId) throw new Error(`Falta la categoría ${f.categoria}`);
-    let slug = slugify(f.name), n = 2;
-    while (usados.has(slug)) slug = `${slugify(f.name)}-${n++}`;
-    usados.add(slug);
+    const { slug } = f;
     orden[f.categoria] = (orden[f.categoria] ?? 0) + 1;
     if (!f.durationConfirmed) sinReserva++;
     const datos = {
@@ -51,7 +42,8 @@ async function main() {
       bookable: f.durationConfirmed, active: true, categoryId, branchId: sede.id, order: orden[f.categoria],
     };
     const existe = await prisma.service.findUnique({ where: { slug }, select: { id: true } });
-    existe ? actualizados++ : nuevos++;
+    if (existe) actualizados++;
+    else nuevos++;
     if (aplicar) {
       await prisma.service.upsert({ where: { slug }, update: datos, create: { ...datos, slug, description: "" } });
     }
